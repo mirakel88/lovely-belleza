@@ -321,3 +321,503 @@ body.pagina-inicio .nav {
   color: var(--acento);
 }
 
+body.dia-hora {
+  padding-bottom: 80px;
+  font-family: Arial, sans-serif;
+}
+
+body.dia-hora > .saludo,
+body.dia-hora > h2,
+body.dia-hora > .caja,
+body.dia-hora > .titulo-dia,
+body.dia-hora > .rejilla,
+body.dia-hora > .elegido-dia,
+body.dia-hora > .horario {
+  box-sizing: border-box;
+  width: min(calc(100% - 32px), 720px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+body.dia-hora h2 {
+  margin-top: 48px;
+  margin-bottom: 12px;
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 5vh, 48px);
+  min-height: calc(100vh - 276px);
+}
+
+.dia-hora .bloque-hora {
+  margin-top: 16px;
+}
+
+.superior {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding: 10px 16px;
+  /*background: var(--boton);*/
+    background-color: #ffffff; /* color entre los puntos */
+  background-image: radial-gradient(circle, #F8E3E3 1px, transparent 1px);
+  background-size: 6px 6px; /* separación entre puntos */
+}
+
+.superior a {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  color: #020202;
+  text-decoration: none;
+  font-size: 1rem;
+}
+
+.superior svg {
+  width: 36px;
+  height: 36px;
+}
+
+.superior h1 {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  margin: 0;
+  color: var(--texto);
+  font-size: 2rem;
+  letter-spacing: 4px;
+  white-space: nowrap;
+}
+
+.superior .logo {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.caja {
+  background: #fff;
+  margin: 0 16px;
+  padding: 12px;
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(107,45,66,.12);
+}
+
+.dia-hora .caja {
+  margin-bottom: 28px;
+}
+
+.linea {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.total {
+  border-top: 1px solid var(--fondo);
+  margin-top: 6px;
+  padding-top: 8px;
+  font-weight: bold;
+  color: var(--titulo);
+}
+
+.titulo-dia {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.dia-hora .titulo-dia h2 {
+  margin-top: 28px;
+}
+
+.titulo-dia button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+    
+}
+
+.titulo-dia svg {
+  width: 26px;
+  height: 26px;
+}
+
+#fecha {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.elegido-dia {
+  margin: 8px 16px 0;
+  font-size: .9rem;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 8px;
+}
+
+.etiqueta {
+  box-sizing: border-box;
+  min-height: 44px;
+  background: #fff;
+  color: var(--titulo);
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: bold;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 10px 2px;
+  cursor: pointer;
+}
+
+.etiqueta.elegida {
+  background: var(--acento);
+  color: var(--texto);
+}
+
+.etiqueta.ocupada {
+  opacity: .35;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.horario {
+  margin-bottom: 10px;
+  font-size: .85rem;
+}
+
+.dia-hora #horas {
+  margin-bottom: 28px;
+}
+
+.dia-hora .contacto {
+  box-sizing: border-box;
+  width: min(100%, 720px);
+  margin: 0 auto;
+  background: var(--fondo);
+  padding: 8px 0;
+}
+
+.dia-hora .contacto input[type=text],
+.dia-hora .contacto input[type=tel] {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  margin: 6px 16px;
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--texto);
+}
+
+.agendar {
+  display: block;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 8px auto 0;
+  background: var(--boton);
+  color: #fff;
+  border: 0;
+  padding: 12px 22px;
+  border-radius: 24px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+body.reservada,
+body.pantalla-carga {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  /*background: #fff;*/
+    background-color: #ffffff; /* color entre los puntos */
+  background-image: radial-gradient(circle, #F8E3E3 1px, transparent 1px);
+  background-size: 6px 6px; /* separación entre puntos */
+  font-family: Arial;
+}
+
+.confirmacion {
+  display: flex;
+  width: min(100%, 420px);
+  flex-direction: column;
+  gap: 80px;
+  text-align: center;
+}
+
+.pantalla-carga-contenido {
+  gap: 48px;
+}
+
+.confirmacion-bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.carga-logotipo {
+  width: 90px;
+  height: 90px;
+}
+
+.confirmacion-check {
+  display: grid;
+  width: 90px;
+  height: 90px;
+  place-items: center;
+  border-radius: 50%;
+  background:var(--boton);
+  color: #ffffff;
+  font-size: 3rem;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+}
+
+.confirmacion h1 {
+  margin: 12px 0 0;
+  color: var(--texto);
+  font-size: 1.6rem;
+}
+
+.carga-titulo {
+  line-height: 1.3;
+}
+
+.carga-mensaje {
+  margin: 10px 0 0;
+  color: var(--antes);
+  line-height: 1.5;
+}
+
+.carga-progreso {
+  width: 100%;
+}
+
+.carga-barra {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fondo);
+}
+
+.carga-barra span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--boton);
+  animation: progreso-carga 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes progreso-carga {
+  from { transform: translateX(0); }
+  to { transform: translateX(150%); }
+}
+
+.codigo-reserva {
+  width: 80%;
+  box-sizing: border-box;
+  margin: 16px 0 0;
+  padding: 12px;
+  border-radius: 9px;
+  background:  var(--fondo);
+  color: #000;
+  
+}
+
+.recordatorio {
+  margin: 10px 0 0;
+  color: var(--boton);
+}
+
+.localizacion h2 {
+  margin: 0 0 10px;
+  color: var(--texto);
+}
+
+.mapa-contenedor {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid #d9d9d9;
+  border-radius: 16px;
+}
+
+.mapa-contenedor iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 2;
+  height: auto;
+  border: 0;
+}
+
+@media (max-width: 360px) {
+  .superior {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .superior h1 {
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+  }
+
+  .rejilla {
+    gap: 6px;
+  }
+
+  .etiqueta {
+    font-size: .8rem;
+  }
+}
+
+.mapa-etiqueta {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: var(--titulo);
+  color: #fff;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.acciones-reserva {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.boton-reserva-secundario,
+.boton-reserva-volver {
+  display: block;
+  box-sizing: border-box;
+  width: 80%;
+  min-height: 44px;
+  padding: 12px 22px;
+  border-radius: 24px;
+  font: inherit;
+  font-size: 1rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton-reserva-secundario {
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+.boton-reserva-secundario:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.boton-reserva-volver {
+  border: 0;
+  background: var(--boton);
+  color: #fff;
+}
+
+.boton-carga-empezar {
+  margin: 0;
+  text-decoration: none;
+}
+
+.estado-reserva {
+  color: var(--titulo);
+  font-weight: bold;
+}
+
+body.pantalla-estado {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: #fff;
+}
+
+.estado-contenido {
+  width: min(100%, 420px);
+  margin: auto;
+  text-align: center;
+}
+
+.estado-contenido h1 {
+  margin: 0 0 24px;
+  color: var(--texto);
+  font-size: 2rem;
+  letter-spacing: 4px;
+}
+
+.mensaje-estado {
+  margin: 0;
+  color: var(--texto);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.acciones-estado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.agendar.boton-estado {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: .85rem;
+  /* line-height: 1.2; */
+  text-decoration: none;
+}
+
+.estado-progreso {
+  margin: 18px 0 0;
+  color: var(--antes);
+  font-size: .9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carga-barra span {
+    width: 60%;
+    margin-left: 20%;
+    animation: none;
+  }
+}
+
+.barra button,
+.nav a,
+.tendencias,
+.etiqueta,
+.agendar,
+.boton-reserva-secundario,
+.boton-reserva-volver {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  text-align: center;
+}
+

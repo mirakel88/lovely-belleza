@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Bienvenida</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="pantalla-carga">
+<main class="confirmacion pantalla-carga-contenido">
+  <section class="confirmacion-bloque carga-introduccion">
+    <svg class="carga-logotipo" viewBox="0 0 48 48" fill="none" stroke="#000"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="#000"/>
+    </svg>
+    <h1>LOVELY</h1>
+    <h1 class="carga-titulo">Reserva tu servicio de belleza en pocos segundos</h1>
+    <p class="carga-mensaje">Atención exclusiva, asesoramiento experto y calidad de productos garantizada</p>
+  </section>
+
+  <section class="carga-progreso" aria-label="Progreso de carga">
+    <div class="carga-barra" role="progressbar" aria-label="Cargando LOVELY"
+         aria-valuemin="0" aria-valuemax="100" aria-valuetext="Carga en curso">
+      <span></span>
+    </div>
+  </section>
+
+  <section class="acciones-reserva acciones-carga" aria-label="Acciones">
+    <a class="boton-reserva-secundario" href="cuenta-vacia.html">Iniciar sesión</a>
+    <a class="agendar boton-carga-empezar" id="empezar" href="servicios.html">Empezar</a>
+  </section>
+</main>
+<script>
+  const ids = new URLSearchParams(location.search).get('ids');
+  if (ids) {
+    document.getElementById('empezar').href =
+      'servicios.html?ids=' + encodeURIComponent(ids);
+  }
+</script>
+</body>
+</html>
