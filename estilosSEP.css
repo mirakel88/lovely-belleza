@@ -205,12 +205,10 @@ h2 {
   position: absolute;
   z-index: 1;
   bottom: calc(100% + 8px);
-  right: 0;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: max-content;
-  max-width: min(260px, calc(100vw - 48px));
-  margin-right: auto;
-  margin-left: auto;
+  max-width: min(260px, calc(100vw - 160px));
   padding: 8px 10px;
   border-radius: 6px;
   background: var(--texto);
