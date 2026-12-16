@@ -620,16 +620,11 @@ body.pantalla-carga {
 
 .carga-barra span {
   display: block;
-  width: 40%;
+  width: 0;
   height: 100%;
   border-radius: inherit;
   background: var(--boton);
-  animation: progreso-carga 1.8s ease-in-out infinite alternate;
-}
-
-@keyframes progreso-carga {
-  from { transform: translateX(0); }
-  to { transform: translateX(150%); }
+  transition: width .2s ease;
 }
 
 .codigo-reserva {
@@ -741,7 +736,13 @@ body.pantalla-carga {
 
 .boton-carga-empezar {
   margin: 0;
-  text-decoration: none;
+}
+
+.boton-carga-empezar:disabled {
+  background: var(--antes);
+  color: var(--fondo);
+  cursor: not-allowed;
+  opacity: .75;
 }
 
 .estado-reserva {
@@ -797,14 +798,6 @@ body.pantalla-estado {
   margin: 18px 0 0;
   color: var(--antes);
   font-size: .9rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .carga-barra span {
-    width: 60%;
-    margin-left: 20%;
-    animation: none;
-  }
 }
 
 .barra button,

@@ -23,22 +23,71 @@
 
   <section class="carga-progreso" aria-label="Progreso de carga">
     <div class="carga-barra" role="progressbar" aria-label="Cargando LOVELY"
-         aria-valuemin="0" aria-valuemax="100" aria-valuetext="Carga en curso">
-      <span></span>
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+         aria-valuetext="0 de 4 fotos cargadas">
+      <span id="barraProgreso"></span>
     </div>
+    <p class="carga-mensaje" id="estadoCarga" role="status" aria-live="polite">
+      Preparando fotos: 0 de 4 cargadas (0%).
+    </p>
   </section>
 
   <section class="acciones-reserva acciones-carga" aria-label="Acciones">
     <a class="boton-reserva-secundario" href="cuenta-vacia.html">Iniciar sesión</a>
-    <a class="agendar boton-carga-empezar" id="empezar" href="servicios.html">Empezar</a>
+    <button class="agendar boton-carga-empezar" id="empezar" type="button" disabled>Empezar</button>
   </section>
 </main>
 <script>
   const ids = new URLSearchParams(location.search).get('ids');
-  if (ids) {
-    document.getElementById('empezar').href =
-      'servicios.html?ids=' + encodeURIComponent(ids);
+  const destinoServicios = 'servicios.html' +
+    (ids ? '?ids=' + encodeURIComponent(ids) : '');
+  const imagenesServicio = ['pelo', 'mano', 'cara', 'colores'];
+  const barraProgreso = document.querySelector('.carga-barra');
+  const rellenoProgreso = document.getElementById('barraProgreso');
+  const estadoCarga = document.getElementById('estadoCarga');
+  const botonEmpezar = document.getElementById('empezar');
+  const imagenesFallidas = [];
+  let fotosCargadas = 0;
+
+  function actualizarProgreso() {
+    const porcentaje = Math.round(fotosCargadas / imagenesServicio.length * 100);
+    const resumen = `${fotosCargadas} de ${imagenesServicio.length} fotos cargadas (${porcentaje}%).`;
+    rellenoProgreso.style.width = `${porcentaje}%`;
+    barraProgreso.setAttribute('aria-valuenow', String(porcentaje));
+    barraProgreso.setAttribute('aria-valuetext', resumen);
+
+    if (imagenesFallidas.length) {
+      estadoCarga.textContent = `${resumen} No se pudieron cargar: ${imagenesFallidas.join(', ')}. Recarga la página para volver a intentarlo.`;
+      return;
+    }
+
+    estadoCarga.textContent = fotosCargadas === imagenesServicio.length
+      ? '100% cargado. Ya puedes empezar'
+      : resumen;
+    if (fotosCargadas === imagenesServicio.length) {
+      barraProgreso.setAttribute('aria-valuetext', estadoCarga.textContent);
+    }
+    botonEmpezar.disabled = fotosCargadas !== imagenesServicio.length;
   }
+
+  botonEmpezar.addEventListener('click', () => {
+    if (botonEmpezar.disabled) return;
+    location.href = destinoServicios;
+  });
+
+  actualizarProgreso();
+  imagenesServicio.forEach((nombre) => {
+    const imagen = new Image();
+    imagen.addEventListener('load', () => {
+      fotosCargadas += 1;
+      actualizarProgreso();
+    });
+    imagen.addEventListener('error', () => {
+      imagenesFallidas.push(`${nombre}.jpg`);
+      actualizarProgreso();
+    });
+    imagen.src = `img/${nombre}.jpg`;
+  });
 </script>
 </body>
 </html>
