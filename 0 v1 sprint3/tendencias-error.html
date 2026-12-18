@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Tendencias</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="pantalla-estado">
+<main class="estado-contenido">
+  <h1>LOVELY</h1>
+  <p class="mensaje-estado">No hemos podido generar las tendencias para ti.</p>
+  <div class="acciones-estado">
+    <a class="agendar boton-estado" id="volverInicio" href="servicios.html">Volver a servicios</a>
+    <a class="agendar boton-estado" id="reintentar" href="tendencias-espera.html">Volver a intentarlo</a>
+    <button class="agendar boton-estado" type="button"
+            onclick="alert('La función de aviso aún no está disponible.')">Avisarme</button>
+  </div>
+</main>
+<script>
+  const ids = new URLSearchParams(location.search).get('ids');
+  if (ids) {
+    const query = '?ids=' + encodeURIComponent(ids);
+    document.getElementById('volverInicio').href = 'servicios.html' + query;
+    document.getElementById('reintentar').href = 'tendencias-espera.html' + query;
+  }
+</script>
+</body>
+</html>
