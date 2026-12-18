@@ -80,9 +80,17 @@ body.pagina-inicio > h2 {
 
 body.pagina-inicio > #servicios,
 body.pagina-inicio > #packs {
-  width: min(100%, 760px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  width: min(calc(100% - 32px), 760px);
   margin-right: auto;
   margin-left: auto;
+}
+
+body.pagina-inicio > #servicios .tarjeta,
+body.pagina-inicio > #packs .tarjeta {
+  margin: 0;
 }
 
 header h1 {
