@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVELY · Mi cuenta</title>
+  <link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="cuenta-pagina">
+  <header class="superior">
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--texto)"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="var(--texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </header>
+
+  <main class="cuenta-contenido cuenta-reservas">
+    <h2>Mi cuenta</h2>
+    <nav class="cuenta-enlaces" aria-label="Opciones de cuenta">
+      <a href="#cambio-contrasena">Cambio de contraseña</a>
+      <a href="#exportacion-datos">Exportación de datos</a>
+      <a href="#eliminacion-cuenta">Eliminación de cuenta</a>
+    </nav>
+    <p class="cuenta-estado" id="estadoOpcionCuenta" role="status" aria-live="polite"></p>
+    <p class="cuenta-ayuda">Dos citas de muestra; las reservas todavía no se cargan desde la base de datos.</p>
+
+    <article class="cuenta-reserva">
+      <h3>Cita de ejemplo 1</h3>
+      <dl>
+        <dt>Nombre</dt><dd>Ana Pérez</dd>
+        <dt>Correo</dt><dd>ana.perez@example.com</dd>
+        <dt>Teléfono</dt><dd>600 123 456</dd>
+        <dt>Día</dt><dd>21 de diciembre de 2026</dd>
+        <dt>Servicios</dt><dd>Corte y peinado</dd>
+      </dl>
+    </article>
+
+    <article class="cuenta-reserva">
+      <h3>Cita de ejemplo 2</h3>
+      <dl>
+        <dt>Nombre</dt><dd>Ana Pérez</dd>
+        <dt>Correo</dt><dd>ana.perez@example.com</dd>
+        <dt>Teléfono</dt><dd>600 123 456</dd>
+        <dt>Día</dt><dd>23 de diciembre de 2026</dd>
+        <dt>Servicios</dt><dd>Manicura semipermanente y cuidado facial</dd>
+      </dl>
+    </article>
+
+    <div class="cuenta-acciones">
+      <a class="boton-reserva-secundario" id="salir" href="index.html">Salir</a>
+      <button class="agendar" id="cerrarSesion" type="button">Cerrar sesión</button>
+    </div>
+  </main>
+
+  <script>
+    const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
+    const origenSolicitado = new URLSearchParams(location.search).get('return') || 'index.html';
+    const origen = destinosPermitidos.includes(origenSolicitado.split('?')[0])
+      ? origenSolicitado
+      : 'index.html';
+    document.getElementById('salir').href = origen;
+    document.getElementById('cerrarSesion').addEventListener('click', () => {
+      location.href = origen;
+    });
+    document.querySelectorAll('.cuenta-enlaces a').forEach(enlace => {
+      enlace.addEventListener('click', event => {
+        event.preventDefault();
+        document.getElementById('estadoOpcionCuenta').textContent =
+          'Esta opción estará disponible cuando se conecte la cuenta.';
+      });
+    });
+  </script>
+</body>
+</html>

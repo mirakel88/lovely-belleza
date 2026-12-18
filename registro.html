@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVELY · Crear cuenta</title>
+  <link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="cuenta-pagina">
+  <header class="superior">
+    <a id="volver" href="index.html">← Volver</a>
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--texto)"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="var(--texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </header>
+
+  <main class="cuenta-contenido">
+    <form class="cuenta-form" id="registroForm">
+      <h2>Crea tu cuenta</h2>
+      <p class="cuenta-ayuda">Los campos marcados con * son obligatorios.</p>
+
+      <label for="nombre">Nombre usuario <span>* Obligatorio</span></label>
+      <input id="nombre" name="nombre" type="text" placeholder="Tu nombre"
+             autocomplete="username" required>
+
+      <label for="password">Contraseña <span>* Obligatoria</span></label>
+      <input id="password" name="password" type="password" placeholder="Mínimo 8 caracteres"
+             autocomplete="new-password" minlength="8" required>
+
+      <label for="correo" id="correoLabel">Correo electrónico <span id="correoEstado"></span></label>
+      <input id="correo" name="correo" type="email" placeholder="tu@correo.com"
+             autocomplete="email">
+
+      <fieldset>
+        <legend>¿Cómo prefieres que contactemos en caso necesario?</legend>
+        <label class="cuenta-opcion">
+          <input type="radio" name="aviso" value="correo" checked>
+          Por correo
+        </label>
+        <label class="cuenta-opcion">
+          <input type="radio" name="aviso" value="telefono">
+          Por teléfono
+        </label>
+      </fieldset>
+
+      <button class="agendar" type="submit">Registrarme</button>
+      <p class="cuenta-estado" id="registroEstado" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    const parametros = new URLSearchParams(location.search);
+    const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
+    const origenSolicitado = parametros.get('return') || 'index.html';
+    const origen = destinosPermitidos.includes(origenSolicitado.split('?')[0])
+      ? origenSolicitado
+      : 'index.html';
+    document.getElementById('volver').href = origen;
+
+    const correoInput = document.getElementById('correo');
+    const correoEstado = document.getElementById('correoEstado');
+    const opcionesAviso = document.querySelectorAll('input[name="aviso"]');
+    function actualizarCorreoObligatorio() {
+      const porCorreo = document.querySelector('input[name="aviso"]:checked').value === 'correo';
+      correoInput.required = porCorreo;
+      correoEstado.textContent = porCorreo ? '* Obligatorio' : 'Opcional';
+    }
+    opcionesAviso.forEach(opcion => opcion.addEventListener('change', actualizarCorreoObligatorio));
+    actualizarCorreoObligatorio();
+
+    document.getElementById('registroForm').addEventListener('submit', event => {
+      event.preventDefault();
+      document.getElementById('registroEstado').textContent =
+        'El registro se activará al conectar Supabase Auth. No se ha guardado la contraseña.';
+    });
+  </script>
+</body>
+</html>

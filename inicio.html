@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVELY · Inicio de sesión</title>
+  <link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="cuenta-pagina">
+  <header class="superior">
+    <a id="volver" href="index.html">← Volver</a>
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--texto)"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="var(--texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </header>
+
+  <main class="cuenta-contenido">
+    <form class="cuenta-form" id="inicioForm">
+      <h2>Inicio de sesión</h2>
+      <p class="cuenta-ayuda">Los campos marcados con * son obligatorios.</p>
+
+      <label for="nombre">Nombre usuario <span>* Obligatorio</span></label>
+      <input id="nombre" name="nombre" type="text" placeholder="Tu nombre"
+             autocomplete="username" required>
+
+      <label for="password">Contraseña <span>* Obligatoria</span></label>
+      <input id="password" name="password" type="password" placeholder="Mínimo 8 caracteres"
+             autocomplete="current-password" minlength="8" required>
+
+      <button class="agendar" type="submit">Entrar</button>
+      <p class="cuenta-estado" role="status">
+        Esta pantalla es una demostración: la autenticación aún no está conectada.
+      </p>
+      <a class="cuenta-enlace" id="crearCuenta" href="registro.html">Crear cuenta</a>
+    </form>
+  </main>
+
+  <script>
+    const parametros = new URLSearchParams(location.search);
+    const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
+    const origenSolicitado = parametros.get('return') || 'index.html';
+    const origen = destinosPermitidos.includes(origenSolicitado.split('?')[0])
+      ? origenSolicitado
+      : 'index.html';
+    document.getElementById('volver').href = origen;
+    document.getElementById('crearCuenta').href =
+      'registro.html?return=' + encodeURIComponent(origen);
+
+    document.getElementById('inicioForm').addEventListener('submit', event => {
+      event.preventDefault();
+      location.href = 'mi-cuenta.html?return=' + encodeURIComponent(origen);
+    });
+  </script>
+</body>
+</html>

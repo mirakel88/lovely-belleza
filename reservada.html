@@ -32,7 +32,7 @@
   <section class="acciones-reserva" aria-label="Acciones de la reserva">
     <button class="boton-reserva-secundario" id="anadirCalendario" type="button"
             onclick="anadirCalendario()">Añadir a calendario</button>
-    <a class="boton-reserva-secundario" href="cuenta-vacia.html">Guardar en Mi cuenta</a>
+    <a class="boton-reserva-secundario" id="guardarEnCuenta" href="inicio.html?return=reservada.html">Guardar en Mi cuenta</a>
     <a class="boton-reserva-volver" href="index.html">Volver al inicio</a>
   </section>
 </main>
@@ -48,6 +48,8 @@
   const codigoReserva = document.getElementById('codigoReserva');
   const estadoReserva = document.getElementById('estadoReserva');
   const botonCalendario = document.getElementById('anadirCalendario');
+  document.getElementById('guardarEnCuenta').href =
+    'inicio.html?return=' + encodeURIComponent('reservada.html' + location.search);
 
   if (reservaValida) {
     codigoReserva.textContent = 'Código de reserva: ' + codigo;
