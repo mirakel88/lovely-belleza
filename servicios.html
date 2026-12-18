@@ -61,10 +61,20 @@
 
   // 11. MEMORIA: aquí guardamos los identificadores de lo que va eligiendo
   const idsPermitidos = new Set([...servicios, ...packs].map(item => item.id));
-  const seleccionInicial = new URLSearchParams(location.search).get('ids');
+  const claveBorrador = 'lovelyBorradorReserva';
+  const borrador = JSON.parse(localStorage.getItem(claveBorrador) || '{}');
+  const parametrosIniciales = new URLSearchParams(location.search);
+  const seleccionInicial = parametrosIniciales.has('ids')
+    ? parametrosIniciales.get('ids')
+    : Array.isArray(borrador.servicios) ? borrador.servicios.join(',') : '';
   let elegidos = seleccionInicial
     ? seleccionInicial.split(',').filter(id => idsPermitidos.has(id))
     : [];
+  function guardarServicios() {
+    borrador.servicios = elegidos;
+    localStorage.setItem(claveBorrador, JSON.stringify(borrador));
+  }
+  guardarServicios();
 
   // 12. CREAR UNA TARJETA: recibe un servicio o pack y devuelve su HTML
   function tarjeta(item) {
@@ -101,6 +111,7 @@
     } else {
       elegidos.push(id);
     }
+    guardarServicios();
     pintar();
   }
 
