@@ -26,29 +26,8 @@
       <a href="#eliminacion-cuenta">Eliminación de cuenta</a>
     </nav>
     <p class="cuenta-estado" id="estadoOpcionCuenta" role="status" aria-live="polite"></p>
-    <p class="cuenta-ayuda">Dos citas de muestra; las reservas todavía no se cargan desde la base de datos.</p>
-
-    <article class="cuenta-reserva">
-      <h3>Cita de ejemplo 1</h3>
-      <dl>
-        <dt>Nombre</dt><dd>Ana Pérez</dd>
-        <dt>Correo</dt><dd>ana.perez@example.com</dd>
-        <dt>Teléfono</dt><dd>600 123 456</dd>
-        <dt>Día</dt><dd>21 de diciembre de 2026</dd>
-        <dt>Servicios</dt><dd>Corte y peinado</dd>
-      </dl>
-    </article>
-
-    <article class="cuenta-reserva">
-      <h3>Cita de ejemplo 2</h3>
-      <dl>
-        <dt>Nombre</dt><dd>Ana Pérez</dd>
-        <dt>Correo</dt><dd>ana.perez@example.com</dd>
-        <dt>Teléfono</dt><dd>600 123 456</dd>
-        <dt>Día</dt><dd>23 de diciembre de 2026</dd>
-        <dt>Servicios</dt><dd>Manicura semipermanente y cuidado facial</dd>
-      </dl>
-    </article>
+    <p class="cuenta-ayuda" id="estadoReservas" role="status" aria-live="polite">Cargando tus citas…</p>
+    <section id="reservas" aria-label="Mis citas"></section>
 
     <div class="cuenta-acciones">
       <a class="boton-reserva-secundario" id="salir" href="index.html">Salir</a>
@@ -56,6 +35,8 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script>
     const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
     const origenSolicitado = new URLSearchParams(location.search).get('return') || 'index.html';
@@ -63,8 +44,21 @@
       ? origenSolicitado
       : 'index.html';
     document.getElementById('salir').href = origen;
-    document.getElementById('cerrarSesion').addEventListener('click', () => {
-      location.href = origen;
+    document.getElementById('cerrarSesion').addEventListener('click', async () => {
+      try {
+        const { error } = await window.lovelySupabase.auth.signOut();
+        if (error) {
+          console.error('No se pudo cerrar la sesión:', error);
+          document.getElementById('estadoReservas').textContent =
+            'No se pudo cerrar la sesión. Inténtalo de nuevo.';
+          return;
+        }
+        location.href = origen;
+      } catch (error) {
+        console.error('No se pudo contactar con Supabase al cerrar sesión:', error);
+        document.getElementById('estadoReservas').textContent =
+          'No se pudo cerrar la sesión. Comprueba tu conexión e inténtalo de nuevo.';
+      }
     });
     document.querySelectorAll('.cuenta-enlaces a').forEach(enlace => {
       enlace.addEventListener('click', event => {
@@ -72,6 +66,123 @@
         document.getElementById('estadoOpcionCuenta').textContent =
           'Esta opción estará disponible cuando se conecte la cuenta.';
       });
+    });
+
+    function agregarDato(lista, etiqueta, valor) {
+      if (!valor) return;
+      const termino = document.createElement('dt');
+      termino.textContent = etiqueta;
+      const detalle = document.createElement('dd');
+      detalle.textContent = valor;
+      lista.append(termino, detalle);
+    }
+
+    function pintarReserva(reserva, esDueno) {
+      const articulo = document.createElement('article');
+      articulo.className = 'cuenta-reserva';
+      const titulo = document.createElement('h3');
+      titulo.textContent = 'Cita · ' + reserva.citaCodigo;
+      articulo.appendChild(titulo);
+
+      const datos = document.createElement('dl');
+      agregarDato(datos, 'Nombre', reserva.citaNombre);
+      agregarDato(datos, 'Correo', reserva.cuentaEmail);
+      agregarDato(datos, 'Teléfono', reserva.citaTelefono);
+      agregarDato(datos, 'Día', new Date(reserva.citaDia + 'T00:00:00').toLocaleDateString('es-ES', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }));
+      agregarDato(datos, 'Servicios', reserva.citaServicio);
+      articulo.appendChild(datos);
+
+      if (esDueno) {
+        const cancelar = document.createElement('button');
+        cancelar.type = 'button';
+        cancelar.className = 'agendar';
+        cancelar.textContent = 'Cancelar cita';
+        cancelar.addEventListener('click', () => {
+          cancelarReserva(reserva.id, cancelar).catch(error => {
+            console.error('No se pudo cancelar la cita:', error);
+            document.getElementById('estadoReservas').textContent =
+              'No se pudo cancelar la cita. Inténtalo de nuevo.';
+            cancelar.disabled = false;
+          });
+        });
+        articulo.appendChild(cancelar);
+      }
+      document.getElementById('reservas').appendChild(articulo);
+    }
+
+    async function cancelarReserva(id, boton) {
+      if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
+      boton.disabled = true;
+      try {
+        const { error } = await window.lovelySupabase
+          .from('tablalovely')
+          .delete()
+          .eq('id', id);
+        if (error) {
+          console.error('No se pudo cancelar la cita:', error);
+          document.getElementById('estadoReservas').textContent =
+            'No se pudo cancelar la cita. Inténtalo de nuevo.';
+          boton.disabled = false;
+          return;
+        }
+        await cargarReservas();
+      } catch (error) {
+        console.error('No se pudo contactar con Supabase al cancelar:', error);
+        document.getElementById('estadoReservas').textContent =
+          'No se pudo cancelar la cita. Comprueba tu conexión e inténtalo de nuevo.';
+        boton.disabled = false;
+      }
+    }
+
+    async function cargarReservas() {
+      const estado = document.getElementById('estadoReservas');
+      const contenedor = document.getElementById('reservas');
+      const { data: sessionData, error: sessionError } =
+        await window.lovelySupabase.auth.getSession();
+      if (sessionError) {
+        console.error('No se pudo comprobar la sesión:', sessionError);
+        estado.textContent = 'No se pudo comprobar tu sesión. Recarga e inténtalo de nuevo.';
+        return;
+      }
+      if (!sessionData.session) {
+        location.href = 'inicio.html?return=' + encodeURIComponent(origen);
+        return;
+      }
+
+      const { data: userData, error: userError } = await window.lovelySupabase.auth.getUser();
+      if (userError) {
+        console.error('No se pudo validar la sesión:', userError);
+        estado.textContent = 'No se pudo validar tu sesión. Recarga e inténtalo de nuevo.';
+        return;
+      }
+
+      const esDueno = userData.user.id === window.LOVELY_OWNER_USER_ID;
+      const { data, error } = await window.lovelySupabase
+        .from('tablalovely')
+        .select('id,citaCodigo,citaNombre,citaTelefono,citaDia,citaServicio,cuentaEmail')
+        .order('citaDia', { ascending: true })
+        .order('citaHora', { ascending: true });
+      if (error) {
+        console.error('No se pudieron cargar las citas:', error);
+        estado.textContent = 'No se pudieron cargar las citas. Inténtalo de nuevo.';
+        return;
+      }
+
+      contenedor.replaceChildren();
+      if (!data.length) {
+        estado.textContent = esDueno ? 'No hay citas reservadas.' : 'Todavía no tienes citas reservadas.';
+        return;
+      }
+      estado.textContent = esDueno ? 'Citas reservadas:' : 'Tus citas:';
+      data.forEach(reserva => pintarReserva(reserva, esDueno));
+    }
+
+    cargarReservas().catch(error => {
+      console.error('No se pudieron cargar las citas:', error);
+      document.getElementById('estadoReservas').textContent =
+        'No se pudieron cargar las citas. Inténtalo de nuevo.';
     });
   </script>
 </body>
