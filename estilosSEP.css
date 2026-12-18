@@ -735,6 +735,32 @@ body.cuenta-pagina {
   font: inherit;
 }
 
+.cuenta-form #telefonoContactoGrupo label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0 6px;
+  color: var(--texto);
+  font-weight: bold;
+}
+
+.cuenta-form #telefonoContactoGrupo label span {
+  color: var(--titulo);
+  font-size: .8rem;
+  font-weight: normal;
+}
+
+.cuenta-form #telefonoContactoGrupo input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c9b8bc;
+  border-radius: 10px;
+  color: var(--texto);
+  font: inherit;
+}
+
 .cuenta-form fieldset {
   margin: 20px 0 12px;
   padding: 12px;
