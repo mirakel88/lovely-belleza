@@ -54,7 +54,8 @@
   <input type="tel" id="telefono" placeholder="Teléfono" inputmode="numeric"
          autocomplete="tel" pattern="[0-9]{9,}" minlength="9"
          title="Introduce al menos 9 números">
-  <button class="agendar" onclick="agendar()">Agendar</button>
+<button class="agendar" id="agendarBtn" onclick="agendar()">Agendar</button>
+<p class="cuenta-estado" id="estadoAgendar" role="status" aria-live="polite"></p>
 </div>
 
 <nav class="nav">
@@ -63,6 +64,8 @@
   <a href="inicio.html?return=diayhora.html">Mi cuenta</a>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
   // 15. DATOS: los servicios y packs del catálogo, ahora con los minutos
   const catalogo = [
@@ -73,8 +76,7 @@
     { id:'p1', nombre:'Pack Relax', min:50, precio:63 },
     { id:'p2', nombre:'Pack Radiante', min:90, precio:94 }
   ];
-  const horas = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
-  const ocupadas = ['11:00','14:00']; // Horas ocupadas de ejemplo
+  let horasDisponibles = [];
   let diaElegido = null, horaElegida = null;
   let nombreUsuario = 'Ane';
   const claveBorrador = 'lovelyBorradorReserva';
@@ -128,18 +130,38 @@
   function esDomingo(fecha) {
     return new Date(fecha + 'T00:00').getDay() === 0;
   }
-  function minutosSeleccionados() {
-    return elegidos.reduce((total, servicio) => total + servicio.min, 0);
-  }
-  function horasDisponibles(fecha) {
-    if (!fecha || esDomingo(fecha)) return [];
-    const sabado = new Date(fecha + 'T00:00').getDay() === 6;
-    const cierre = sabado ? 14 * 60 : 17 * 60;
-    const duracion = minutosSeleccionados();
-    return horas.filter(h => {
-      const [hora, minuto] = h.split(':').map(Number);
-      return hora * 60 + minuto + duracion <= cierre;
-    });
+  let peticionDisponibilidad = 0;
+  async function cargarHorasDisponibles() {
+    const numeroPeticion = ++peticionDisponibilidad;
+    horasDisponibles = [];
+    horaElegida = null;
+    if (!diaElegido) {
+      pintarHoras();
+      return;
+    }
+
+    document.getElementById('horas').innerHTML = '<p class="horario">Consultando disponibilidad…</p>';
+    try {
+      const { data, error } = await window.lovelySupabase.rpc('horas_disponibles', {
+        p_dia: diaElegido,
+        p_servicios: idsSeleccionados
+      });
+      if (numeroPeticion !== peticionDisponibilidad) return;
+      if (error) {
+        console.error('Error al consultar disponibilidad:', error);
+        document.getElementById('horas').innerHTML =
+          '<p class="horario">No se pudo consultar la disponibilidad. Recarga e inténtalo de nuevo.</p>';
+        return;
+      }
+
+      horasDisponibles = (data || []).map(item => item.hora.slice(0, 5));
+      pintarHoras();
+    } catch (error) {
+      if (numeroPeticion !== peticionDisponibilidad) return;
+      console.error('No se pudo contactar con Supabase:', error);
+      document.getElementById('horas').innerHTML =
+        '<p class="horario">No se pudo consultar la disponibilidad. Recarga e inténtalo de nuevo.</p>';
+    }
   }
   function pintarDias() {
     const dias = [0, 1, 2, 3].map(n => { const f = new Date(); f.setDate(f.getDate() + n); return f; });
@@ -151,7 +173,7 @@
       return `<button class="etiqueta ${cerrado ? 'ocupada' : fecha === diaElegido ? 'elegida' : ''}" ${cerrado ? 'disabled' : `onclick="elegirDia('${fecha}')"`}>${textos[i]}</button>`;
     }).join('');
   }
-  function elegirDia(fecha) {
+  async function elegirDia(fecha) {
     if (esDomingo(fecha)) {
       document.getElementById('fecha').value = diaElegido || '';
       document.getElementById('diaElegido').textContent = 'Los domingos está cerrado. Selecciona otro día.';
@@ -162,71 +184,96 @@
     document.getElementById('diaElegido').textContent = 'Día elegido: ' +
       new Date(fecha + 'T00:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
     pintarDias();
-    pintarHoras();
     persistirBorrador();
+    await cargarHorasDisponibles();
   }
   function abrirCalendario() {
     const c = document.getElementById('fecha');
     try { c.showPicker(); } catch (e) { c.focus(); } // Abre la ventana del calendario
   }
 
-  // 20. HORAS: las ocupadas se atenúan y no se pueden pulsar
+  // 20. HORAS: muestra solo las horas disponibles según Supabase
   function pintarHoras() {
-    const disponibles = horasDisponibles(diaElegido);
     if (!diaElegido) {
       document.getElementById('horas').innerHTML = '<p class="horario">Selecciona un día para ver las horas disponibles.</p>';
       return;
     }
-    if (!disponibles.includes(horaElegida)) horaElegida = null;
-    if (!disponibles.length) {
+    if (!horasDisponibles.length) {
       document.getElementById('horas').innerHTML = '<p class="horario">No hay horas disponibles para la duración seleccionada.</p>';
       return;
     }
-    document.getElementById('horas').innerHTML = disponibles.map(h => ocupadas.includes(h)
-      ? `<button class="etiqueta ocupada" disabled>${h}</button>`
-      : `<button class="etiqueta ${h === horaElegida ? 'elegida' : ''}" onclick="elegirHora('${h}')">${h}</button>`).join('');
+    document.getElementById('horas').innerHTML = horasDisponibles.map(h =>
+      `<button class="etiqueta ${h === horaElegida ? 'elegida' : ''}" onclick="elegirHora('${h}')">${h}</button>`).join('');
   }
   function elegirHora(h) {
-    if (!horasDisponibles(diaElegido).includes(h) || ocupadas.includes(h)) return;
+    if (!horasDisponibles.includes(h)) return;
     horaElegida = h;
     pintarHoras();
     persistirBorrador();
   }
 
   // 21. AGENDAR: valida los datos y abre la pantalla de confirmación
-  function agendar() {
+  async function agendar() {
     const nombre = document.getElementById('nombre').value.trim();
     const telefonoInput = document.getElementById('telefono');
     const telefono = telefonoInput.value.trim();
+    const estadoAgendar = document.getElementById('estadoAgendar');
+    const botonAgendar = document.getElementById('agendarBtn');
+    estadoAgendar.textContent = '';
     if (diaElegido && esDomingo(diaElegido)) {
-      alert('Los domingos está cerrado. Selecciona otro día.');
-      return;
-    }
-    if (horaElegida && (!horasDisponibles(diaElegido).includes(horaElegida) || ocupadas.includes(horaElegida))) {
-      horaElegida = null;
-      pintarHoras();
-      alert('Selecciona una hora dentro del horario de apertura.');
+      estadoAgendar.textContent = 'Los domingos está cerrado. Selecciona otro día.';
       return;
     }
     if (!elegidos.length || !diaElegido || !horaElegida || !nombre || !telefono) {
-      alert('Revisa que tengas servicios, día, hora, nombre y teléfono.'); return;
+      estadoAgendar.textContent = 'Revisa que tengas servicios, día, hora, nombre y teléfono.';
+      return;
     }
-    if (!/^[0-9]{9,}$/.test(telefono)) {
-      telefonoInput.setCustomValidity('Introduce al menos 9 números.');
+    if (!/^[0-9]{9,15}$/.test(telefono)) {
+      telefonoInput.setCustomValidity('Introduce entre 9 y 15 números.');
       telefonoInput.reportValidity();
       return;
     }
+    if (!horasDisponibles.includes(horaElegida)) {
+      horaElegida = null;
+      pintarHoras();
+      estadoAgendar.textContent = 'Selecciona una hora que siga disponible.';
+      return;
+    }
     telefonoInput.setCustomValidity('');
-    const codigo = 'LV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    botonAgendar.disabled = true;
+    estadoAgendar.textContent = 'Guardando la reserva…';
     const minutos = elegidos.reduce((total, servicio) => total + servicio.min, 0);
-    const parametros = new URLSearchParams({
-      codigo,
-      fecha: diaElegido,
-      hora: horaElegida,
-      minutos: String(minutos),
-      servicios: elegidos.map(servicio => servicio.nombre).join(', ')
-    });
-    location.href = 'reservada.html?' + parametros.toString();
+    try {
+      const { data: codigo, error } = await window.lovelySupabase.rpc('crear_reserva', {
+        p_dia: diaElegido,
+        p_hora: horaElegida,
+        p_nombre: nombre,
+        p_telefono: telefono,
+        p_servicios: idsSeleccionados
+      });
+      if (error) {
+        console.error('Error al crear la reserva:', error);
+        estadoAgendar.textContent = error.code === '23P01'
+          ? 'Esa hora acaba de ocuparse. Elige otra.'
+          : error.message || 'No se pudo guardar la reserva.';
+        if (error.code === '23P01') await cargarHorasDisponibles();
+        return;
+      }
+
+      const parametros = new URLSearchParams({
+        codigo,
+        fecha: diaElegido,
+        hora: horaElegida,
+        minutos: String(minutos),
+        servicios: elegidos.map(servicio => servicio.nombre).join(', ')
+      });
+      location.href = 'reservada.html?' + parametros.toString();
+    } catch (error) {
+      console.error('No se pudo contactar con Supabase:', error);
+      estadoAgendar.textContent = 'No se pudo conectar para guardar la reserva. Inténtalo de nuevo.';
+    } finally {
+      botonAgendar.disabled = false;
+    }
   }
 
   // 22. ARRANQUE
@@ -240,15 +287,14 @@
   telefonoInput.value = telefonoInput.value.replace(/[^0-9]/g, '');
 
   fechaInput.min = iso(new Date()); // No se pueden elegir días pasados
+  let restaurarHora = null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(fechaGuardada) &&
       fechaGuardada >= fechaInput.min && !esDomingo(fechaGuardada)) {
     diaElegido = fechaGuardada;
+    restaurarHora = horaGuardada;
     fechaInput.value = diaElegido;
     document.getElementById('diaElegido').textContent = 'Día elegido: ' +
       new Date(diaElegido + 'T00:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
-    if (horasDisponibles(diaElegido).includes(horaGuardada) && !ocupadas.includes(horaGuardada)) {
-      horaElegida = horaGuardada;
-    }
   }
 
   telefonoInput.addEventListener('input', function () {
@@ -261,6 +307,16 @@
   saludar();
   pintarEleccion(); pintarDias(); pintarHoras();
   persistirBorrador();
+  if (diaElegido) {
+    cargarHorasDisponibles().then(() => {
+      if (horasDisponibles.includes(restaurarHora)) {
+        horaElegida = restaurarHora;
+        pintarHoras();
+      }
+    }).catch(error => {
+      console.error('No se pudieron restaurar las horas:', error);
+    });
+  }
 </script>
 </body>
 </html>
