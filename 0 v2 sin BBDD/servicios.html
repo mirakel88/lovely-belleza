@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- Hace que la página se vea bien en el móvil -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Servicios</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="pagina-inicio">
+
+<!-- 9. ESTRUCTURA: cabecera, dos listas vacías (las rellena JavaScript) y la barra -->
+<header>
+  <div class="titulo-logo">
+     <!-- LOGO A: corazón dentro de un círculo -->
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--texto)"
+       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+       role="img" aria-label="Logotipo de LOVELY">
+      <!-- Círculo exterior -->
+      <circle cx="24" cy="24" r="20"/>
+      <!-- Corazón relleno en el centro -->
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+          fill="var(--texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </div>
+  <p>Tu momento de cuidado</p>
+
+</header>
+<!-- SALUDO: JavaScript escribe aquí "Hola" o "Hola, Nombre" -->
+<p class="saludo" id="saludo"></p>
+<!-- <h2>Nuestros servicios</h2>-->
+<section id="servicios"></section>
+
+<h2>Packs de ofertas</h2>
+<section id="packs"></section>
+
+<div class="barra">
+  <span id="resumen"></span>
+  <button id="continuar" onclick="continuar()">Continuar</button>
+</div>
+<!-- NAVEGACIÓN INFERIOR -->
+<nav class="nav">
+  <a id="inicioLink" href="index.html">Inicio</a>
+  <a href="cuenta-vacia.html">Mi cuenta</a>
+</nav>
+
+<script>
+  // 10. DATOS: una lista de servicios y otra de packs. Cada uno es un "objeto"
+  const servicios = [
+    { id: 's1', nombre: 'Corte y peinado', detalle: '45 min', precio: 35, foto: 'pelo' },
+    { id: 's2', nombre: 'Manicura semipermanente', detalle: '30 min', precio: 25, foto: 'mano' },
+    { id: 's3', nombre: 'Cuidado facial', detalle: '50 min', precio: 45, foto: 'cara' },
+    { id: 's4', nombre: 'Tintes y mechas', detalle: '60 min', precio: 40, foto: 'colores' }
+  ];
+  const packs = [
+    { id: 'p1', nombre: 'Pack Relax', detalle: 'Facial + manicura', precio: 63, antes: 70, foto: 'spa' },
+    { id: 'p2', nombre: 'Pack Radiante', detalle: 'Corte + manicura + facial', precio: 94, antes: 105, foto: 'belleza' }
+  ];
+
+  // 11. MEMORIA: aquí guardamos los identificadores de lo que va eligiendo
+  const idsPermitidos = new Set([...servicios, ...packs].map(item => item.id));
+  const claveBorrador = 'lovelyBorradorReserva';
+  const borrador = JSON.parse(localStorage.getItem(claveBorrador) || '{}');
+  const parametrosIniciales = new URLSearchParams(location.search);
+  const seleccionInicial = parametrosIniciales.has('ids')
+    ? parametrosIniciales.get('ids')
+    : Array.isArray(borrador.servicios) ? borrador.servicios.join(',') : '';
+  let elegidos = seleccionInicial
+    ? seleccionInicial.split(',').filter(id => idsPermitidos.has(id))
+    : [];
+  function guardarServicios() {
+    borrador.servicios = elegidos;
+    localStorage.setItem(claveBorrador, JSON.stringify(borrador));
+  }
+  guardarServicios();
+
+  // 12. CREAR UNA TARJETA: recibe un servicio o pack y devuelve su HTML
+  function tarjeta(item) {
+    const marcado = elegidos.includes(item.id) ? 'elegido' : '';
+    const etiqueta = item.antes ? '<span class="oferta"> 10%</span>' : '';
+    const precioAntes = item.antes ? `<span class="antes">${item.antes} €</span>` : '';
+            // Solo los servicios (los que NO tienen "antes") llevan foto
+    const fotoLocal = ['pelo', 'mano', 'cara', 'colores'].includes(item.foto);
+    const rutaFoto = fotoLocal
+      ? `img/${item.foto}.jpg`
+      : `https://picsum.photos/seed/${item.foto}/140`;
+    const claseFoto = fotoLocal ? 'foto-local' : '';
+    const foto = item.antes ? '' : `<img class="${claseFoto}" src="${rutaFoto}" alt="${item.nombre}">`;
+
+  // Solo los servicios (los que NO tienen "antes") llevan el botón
+    const botonTendencias = item.antes ? '' : '<button class="tendencias" data-tooltip="¡Tendencias personalizadas generadas por IA!" aria-label="Tendencias. ¡Tendencias personalizadas generadas por IA!" onclick="verTendencias(event)">Tendencias</button>';
+    const clasePack = item.antes ? 'pack' : '';
+        return `
+        <div class="tarjeta ${marcado} ${clasePack}" onclick="alternar('${item.id}')">
+                ${foto}
+        <div class="info">
+          <h3>${item.nombre}${etiqueta}</h3>
+          <small>${item.detalle}</small>
+          <div class="precio">${precioAntes}${item.precio} €</div>
+          ${botonTendencias}
+        </div>
+      </div>`;
+  }
+
+  // 13. ELEGIR / QUITAR: si ya estaba elegido lo quita, si no lo añade
+  function alternar(id) {
+    if (elegidos.includes(id)) {
+      elegidos = elegidos.filter(e => e !== id);
+    } else {
+      elegidos.push(id);
+    }
+    guardarServicios();
+    pintar();
+  }
+
+  // 14. PINTAR: dibuja las tarjetas y calcula el total de la barra
+  function pintar() {
+    document.getElementById('servicios').innerHTML = servicios.map(tarjeta).join('');
+    document.getElementById('packs').innerHTML = packs.map(tarjeta).join('');
+    const idsInicio = elegidos.length
+      ? '?ids=' + encodeURIComponent(elegidos.join(','))
+      : '';
+    document.getElementById('inicioLink').href = 'index.html' + idsInicio;
+    const total = [...servicios, ...packs]
+      .filter(i => elegidos.includes(i.id))
+      .reduce((suma, i) => suma + i.precio, 0);
+    const ahorro = packs
+      .filter(pack => elegidos.includes(pack.id))
+      .reduce((suma, pack) => suma + (pack.antes ? pack.antes - pack.precio : 0), 0);
+    document.getElementById('resumen').textContent =
+      elegidos.length + ' elegido(s) · Total: ' + total + ' € · Ahorro: ' + ahorro + ' €';
+    document.getElementById('continuar').disabled = elegidos.length === 0;
+  }
+    // TENDENCIAS: abre un aviso al pulsar el botón dorado
+  function verTendencias(event) {
+    event.stopPropagation(); // Evita que la tarjeta se marque como elegida
+    location.href = 'tendencias-espera.html?ids=' + encodeURIComponent(elegidos.join(','));
+
+  }
+  // SALUDO: si hay nombre, lo añade; si no, solo dice "Hola"
+  let nombreUsuario = 'Ane'; // De momento vacío: más adelante vendrá del inicio de sesión
+  function saludar() {
+    document.getElementById('saludo').textContent =
+      nombreUsuario ? 'Hola, ' + nombreUsuario +'. Estos son nuestros servicios': 'Hola. Estos son nuestros servicios';
+  }
+
+  // CONTINUAR: si hay algo elegido, abre la pantalla de día y hora llevando los identificadores
+  function continuar() {
+    if (elegidos.length === 0) { alert('Elige al menos un servicio'); return; }
+    location.href = 'diayhora.html?ids=' + elegidos.join(',');
+  }
+
+  // 15. ARRANQUE: dibujamos todo al abrir la página
+  saludar();
+  pintar();
+  pintar();
+</script>
+</body>
+</html>

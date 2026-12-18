@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Día y hora</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="dia-hora">
+
+<!-- 10. BARRA SUPERIOR: "← Volver" lleva al catálogo de servicios -->
+<div class="superior">
+  <a id="volverServicios" href="servicios.html">← Volver</a>
+  <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--texto)"
+       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+       role="img" aria-label="Logotipo de LOVELY">
+      <!-- Círculo exterior -->
+      <circle cx="24" cy="24" r="20"/>
+      <!-- Corazón relleno en el centro -->
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+          fill="var(--texto)"/>
+  </svg>
+  <h1>LOVELY</h1> 
+</div>
+
+<!-- SALUDO: muestra el nombre de la persona usuaria -->
+<p class="saludo" id="saludo"></p>
+
+<!-- 11. TU ELECCIÓN: JavaScript rellena el recuadro -->
+<h2>Esta es tu elección</h2>
+<div class="caja" id="eleccion"></div>
+
+<!-- 12. DÍA: título + icono que abre el calendario -->
+<div class="titulo-dia">
+  <h2>Selecciona el día</h2>
+  <button onclick="abrirCalendario()" aria-label="Abrir calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#6B2D42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10 H21 M8 3 V7 M16 3 V7"/>
+    </svg>
+  </button>
+  <input type="date" id="fecha" onchange="if (this.value) elegirDia(this.value)">
+</div>
+<div class="rejilla" id="dias"></div>
+<p class="elegido-dia" id="diaElegido"></p>
+
+<!-- 13. HORA -->
+<h2>Selecciona hora</h2>
+<p class="horario">Horario: L-V de 09:00 a 17:00 · S: 09:00 a 14:00</p>
+<div class="rejilla" id="horas"></div>
+
+<!-- 14. DATOS DE CONTACTO -->
+<div class="contacto">
+  <input type="text" id="nombre" placeholder="Nombre">
+  <input type="tel" id="telefono" placeholder="Teléfono" inputmode="numeric"
+         autocomplete="tel" pattern="[0-9]{9,}" minlength="9"
+         title="Introduce al menos 9 números">
+  <button class="agendar" onclick="agendar()">Agendar</button>
+</div>
+
+<nav class="nav">
+  <a id="inicioLink" href="index.html">Inicio</a>
+  <a id="serviciosLink" href="servicios.html" class="activo">Servicios</a>
+  <a href="cuenta-vacia.html">Mi cuenta</a>
+</nav>
+
+<script>
+  // 15. DATOS: los servicios y packs del catálogo, ahora con los minutos
+  const catalogo = [
+    { id:'s1', nombre:'Corte y peinado', min:45, precio:35 },
+    { id:'s2', nombre:'Manicura semipermanente', min:30, precio:25 },
+    { id:'s3', nombre:'Cuidado facial', min:50, precio:45 },
+    { id:'s4', nombre:'Tintes y mechas', min:60, precio:40 },
+    { id:'p1', nombre:'Pack Relax', min:50, precio:63 },
+    { id:'p2', nombre:'Pack Radiante', min:90, precio:94 }
+  ];
+  const horas = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
+  const ocupadas = ['11:00','14:00']; // Horas ocupadas de ejemplo
+  let diaElegido = null, horaElegida = null;
+  let nombreUsuario = 'Ane';
+  const claveBorrador = 'lovelyBorradorReserva';
+  const borrador = JSON.parse(localStorage.getItem(claveBorrador) || '{}');
+
+  function saludar() {
+    document.getElementById('saludo').textContent =
+      nombreUsuario ? 'Hola, ' + nombreUsuario : 'Hola';
+  }
+
+  // 16. LEER LO ELEGIDO: la dirección trae "?ids=s1,p1"; nos quedamos con esos elementos
+  const parametrosIniciales = new URLSearchParams(location.search);
+  const idsGuardados = Array.isArray(borrador.servicios) ? borrador.servicios.join(',') : '';
+  const ids = (parametrosIniciales.has('ids') ? parametrosIniciales.get('ids') : idsGuardados).split(',');
+  const elegidos = catalogo.filter(i => ids.includes(i.id));
+  const idsSeleccionados = elegidos.map(i => i.id);
+  const consultaSeleccion = idsSeleccionados.length
+    ? '?ids=' + encodeURIComponent(idsSeleccionados.join(','))
+    : '';
+  document.getElementById('volverServicios').href = 'servicios.html' + consultaSeleccion;
+  document.getElementById('inicioLink').href = 'index.html' + consultaSeleccion;
+  document.getElementById('serviciosLink').href = 'servicios.html' + consultaSeleccion;
+  function persistirBorrador() {
+    borrador.servicios = idsSeleccionados;
+    borrador.fecha = diaElegido;
+    borrador.hora = horaElegida;
+    borrador.nombre = document.getElementById('nombre').value;
+    borrador.telefono = document.getElementById('telefono').value;
+    localStorage.setItem(claveBorrador, JSON.stringify(borrador));
+  }
+
+  // 17. TIEMPO: convierte minutos en "2 h 5 min"
+  function tiempo(min) {
+    const h = Math.floor(min / 60), m = min % 60;
+    return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min';
+  }
+
+  // 18. RECUADRO "TU ELECCIÓN": una línea por servicio y el total
+  function pintarEleccion() {
+    const precio = elegidos.reduce((s, i) => s + i.precio, 0);
+    const min = elegidos.reduce((s, i) => s + i.min, 0);
+    const lineas = elegidos.map(i =>
+      `<div class="linea"><span>${i.nombre} · ${i.min} min</span><span>${i.precio} €</span></div>`).join('');
+    document.getElementById('eleccion').innerHTML = elegidos.length
+      ? lineas + `<div class="linea total"><span>Tiempo total: ${tiempo(min)}</span><span>${precio} €</span></div>`
+      : 'No has elegido ningún servicio.';
+  }
+
+  // 19. DÍAS: "Hoy", "Mañana" y los 2 siguientes con su nombre y número
+  function iso(f) { return f.toLocaleDateString('sv-SE'); } // Fecha como 2026-12-15
+  function esDomingo(fecha) {
+    return new Date(fecha + 'T00:00').getDay() === 0;
+  }
+  function minutosSeleccionados() {
+    return elegidos.reduce((total, servicio) => total + servicio.min, 0);
+  }
+  function horasDisponibles(fecha) {
+    if (!fecha || esDomingo(fecha)) return [];
+    const sabado = new Date(fecha + 'T00:00').getDay() === 6;
+    const cierre = sabado ? 14 * 60 : 17 * 60;
+    const duracion = minutosSeleccionados();
+    return horas.filter(h => {
+      const [hora, minuto] = h.split(':').map(Number);
+      return hora * 60 + minuto + duracion <= cierre;
+    });
+  }
+  function pintarDias() {
+    const dias = [0, 1, 2, 3].map(n => { const f = new Date(); f.setDate(f.getDate() + n); return f; });
+    const textos = ['Hoy', 'Mañana',
+      ...dias.slice(2).map(f => f.toLocaleDateString('es-ES', { weekday:'short', day:'numeric' }))];
+    document.getElementById('dias').innerHTML = dias.map((f, i) => {
+      const fecha = iso(f);
+      const cerrado = f.getDay() === 0;
+      return `<button class="etiqueta ${cerrado ? 'ocupada' : fecha === diaElegido ? 'elegida' : ''}" ${cerrado ? 'disabled' : `onclick="elegirDia('${fecha}')"`}>${textos[i]}</button>`;
+    }).join('');
+  }
+  function elegirDia(fecha) {
+    if (esDomingo(fecha)) {
+      document.getElementById('fecha').value = diaElegido || '';
+      document.getElementById('diaElegido').textContent = 'Los domingos está cerrado. Selecciona otro día.';
+      return;
+    }
+    diaElegido = fecha;
+    document.getElementById('fecha').value = fecha;
+    document.getElementById('diaElegido').textContent = 'Día elegido: ' +
+      new Date(fecha + 'T00:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
+    pintarDias();
+    pintarHoras();
+    persistirBorrador();
+  }
+  function abrirCalendario() {
+    const c = document.getElementById('fecha');
+    try { c.showPicker(); } catch (e) { c.focus(); } // Abre la ventana del calendario
+  }
+
+  // 20. HORAS: las ocupadas se atenúan y no se pueden pulsar
+  function pintarHoras() {
+    const disponibles = horasDisponibles(diaElegido);
+    if (!diaElegido) {
+      document.getElementById('horas').innerHTML = '<p class="horario">Selecciona un día para ver las horas disponibles.</p>';
+      return;
+    }
+    if (!disponibles.includes(horaElegida)) horaElegida = null;
+    if (!disponibles.length) {
+      document.getElementById('horas').innerHTML = '<p class="horario">No hay horas disponibles para la duración seleccionada.</p>';
+      return;
+    }
+    document.getElementById('horas').innerHTML = disponibles.map(h => ocupadas.includes(h)
+      ? `<button class="etiqueta ocupada" disabled>${h}</button>`
+      : `<button class="etiqueta ${h === horaElegida ? 'elegida' : ''}" onclick="elegirHora('${h}')">${h}</button>`).join('');
+  }
+  function elegirHora(h) {
+    if (!horasDisponibles(diaElegido).includes(h) || ocupadas.includes(h)) return;
+    horaElegida = h;
+    pintarHoras();
+    persistirBorrador();
+  }
+
+  // 21. AGENDAR: valida los datos y abre la pantalla de confirmación
+  function agendar() {
+    const nombre = document.getElementById('nombre').value.trim();
+    const telefonoInput = document.getElementById('telefono');
+    const telefono = telefonoInput.value.trim();
+    if (diaElegido && esDomingo(diaElegido)) {
+      alert('Los domingos está cerrado. Selecciona otro día.');
+      return;
+    }
+    if (horaElegida && (!horasDisponibles(diaElegido).includes(horaElegida) || ocupadas.includes(horaElegida))) {
+      horaElegida = null;
+      pintarHoras();
+      alert('Selecciona una hora dentro del horario de apertura.');
+      return;
+    }
+    if (!elegidos.length || !diaElegido || !horaElegida || !nombre || !telefono) {
+      alert('Revisa que tengas servicios, día, hora, nombre y teléfono.'); return;
+    }
+    if (!/^[0-9]{9,}$/.test(telefono)) {
+      telefonoInput.setCustomValidity('Introduce al menos 9 números.');
+      telefonoInput.reportValidity();
+      return;
+    }
+    telefonoInput.setCustomValidity('');
+    const codigo = 'LV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const minutos = elegidos.reduce((total, servicio) => total + servicio.min, 0);
+    const parametros = new URLSearchParams({
+      codigo,
+      fecha: diaElegido,
+      hora: horaElegida,
+      minutos: String(minutos),
+      servicios: elegidos.map(servicio => servicio.nombre).join(', ')
+    });
+    location.href = 'reservada.html?' + parametros.toString();
+  }
+
+  // 22. ARRANQUE
+  const telefonoInput = document.getElementById('telefono');
+  const nombreInput = document.getElementById('nombre');
+  const fechaInput = document.getElementById('fecha');
+  const fechaGuardada = typeof borrador.fecha === 'string' ? borrador.fecha : '';
+  const horaGuardada = typeof borrador.hora === 'string' ? borrador.hora : '';
+  nombreInput.value = typeof borrador.nombre === 'string' ? borrador.nombre : '';
+  telefonoInput.value = typeof borrador.telefono === 'string' ? borrador.telefono : '';
+  telefonoInput.value = telefonoInput.value.replace(/[^0-9]/g, '');
+
+  fechaInput.min = iso(new Date()); // No se pueden elegir días pasados
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fechaGuardada) &&
+      fechaGuardada >= fechaInput.min && !esDomingo(fechaGuardada)) {
+    diaElegido = fechaGuardada;
+    fechaInput.value = diaElegido;
+    document.getElementById('diaElegido').textContent = 'Día elegido: ' +
+      new Date(diaElegido + 'T00:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
+    if (horasDisponibles(diaElegido).includes(horaGuardada) && !ocupadas.includes(horaGuardada)) {
+      horaElegida = horaGuardada;
+    }
+  }
+
+  telefonoInput.addEventListener('input', function () {
+    this.value = this.value.replace(/[^0-9]/g, '');
+    this.setCustomValidity('');
+    persistirBorrador();
+  });
+  nombreInput.addEventListener('input', persistirBorrador);
+
+  saludar();
+  pintarEleccion(); pintarDias(); pintarHoras();
+  persistirBorrador();
+</script>
+</body>
+</html>
