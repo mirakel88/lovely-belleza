@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Bienvenida</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="pantalla-carga">
+<main class="confirmacion pantalla-carga-contenido">
+  <section class="confirmacion-bloque carga-introduccion">
+    <svg class="carga-logotipo" viewBox="0 0 48 48" fill="none" stroke="#000"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="#000"/>
+    </svg>
+    <h1>LOVELY</h1>
+    <h1 class="carga-titulo">Reserva tu servicio de belleza en pocos segundos</h1>
+    <p class="carga-mensaje">Atención exclusiva, asesoramiento experto y calidad de productos garantizada</p>
+  </section>
+
+  <section class="carga-progreso" aria-label="Progreso de carga">
+    <div class="carga-barra" role="progressbar" aria-label="Cargando LOVELY"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+         aria-valuetext="0 de 4 fotos cargadas">
+      <span id="barraProgreso"></span>
+    </div>
+    <p class="carga-mensaje" id="estadoCarga" role="status" aria-live="polite">
+      Preparando fotos: 0 de 4 cargadas (0%).
+    </p>
+  </section>
+
+  <section class="acciones-reserva acciones-carga" aria-label="Acciones">
+    <a class="boton-reserva-secundario" href="inicio.html?return=index.html">Iniciar sesión</a>
+    <button class="agendar boton-carga-empezar" id="empezar" type="button" disabled>Empezar</button>
+  </section>
+</main>
+<script>
+  const imagenesServicio = ['pelo', 'mano', 'cara', 'colores'];
+  const barraProgreso = document.querySelector('.carga-barra');
+  const rellenoProgreso = document.getElementById('barraProgreso');
+  const estadoCarga = document.getElementById('estadoCarga');
+  const botonEmpezar = document.getElementById('empezar');
+  const imagenesFallidas = [];
+  let fotosCargadas = 0;
+
+  function actualizarProgreso() {
+    const porcentaje = Math.round(fotosCargadas / imagenesServicio.length * 100);
+    const resumen = `${fotosCargadas} de ${imagenesServicio.length} fotos cargadas (${porcentaje}%).`;
+    rellenoProgreso.style.width = `${porcentaje}%`;
+    barraProgreso.setAttribute('aria-valuenow', String(porcentaje));
+    barraProgreso.setAttribute('aria-valuetext', resumen);
+
+    if (imagenesFallidas.length) {
+      estadoCarga.textContent = `${resumen} No se pudieron cargar: ${imagenesFallidas.join(', ')}. Recarga la página para volver a intentarlo.`;
+      return;
+    }
+
+    estadoCarga.textContent = fotosCargadas === imagenesServicio.length
+      ? '100% cargado. Ya puedes empezar'
+      : resumen;
+    if (fotosCargadas === imagenesServicio.length) {
+      barraProgreso.setAttribute('aria-valuetext', estadoCarga.textContent);
+    }
+    botonEmpezar.disabled = fotosCargadas !== imagenesServicio.length;
+  }
+
+  botonEmpezar.addEventListener('click', () => {
+    if (botonEmpezar.disabled) return;
+    localStorage.removeItem('lovelyBorradorReserva');
+    location.href = 'servicios.html';
+  });
+
+  actualizarProgreso();
+  imagenesServicio.forEach((nombre) => {
+    const imagen = new Image();
+    imagen.addEventListener('load', () => {
+      fotosCargadas += 1;
+      actualizarProgreso();
+    });
+    imagen.addEventListener('error', () => {
+      imagenesFallidas.push(`${nombre}.jpg`);
+      actualizarProgreso();
+    });
+    imagen.src = `img/${nombre}.jpg`;
+  });
+</script>
+</body>
+</html>
