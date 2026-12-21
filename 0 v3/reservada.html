@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Cita reservada</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="reservada">
+<main class="confirmacion">
+  <section class="confirmacion-bloque">
+    <div class="confirmacion-check" role="img" aria-label="Reserva confirmada">✓</div>
+    <h1>LOVELY</h1>
+    <h1>¡Cita reservada!</h1>
+    <p class="codigo-reserva" id="codigoReserva"></p>
+    <p class="recordatorio">Te enviaremos un recordatorio el día anterior</p>
+    <p class="estado-reserva" id="estadoReserva" role="status" hidden></p>
+  </section>
+
+  <section class="localizacion">
+    <h2>Localización</h2>
+    <div class="mapa-contenedor">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1462.641101297303!2d-2.6952014427369018!3d42.845774084895275!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd4fc3002718b56f%3A0x7e289dc8c8897919!2sJardines%20de%20Hati!5e0!3m2!1ses!2ses!4v1797357578770!5m2!1ses!2ses"
+        title="Mapa de Jardines de Hati en Google Maps"
+        width="600" height="450" allowfullscreen=""
+        loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <span class="mapa-etiqueta" aria-label="LOVELY">LOVELY</span>
+    </div>
+  </section>
+
+  <section class="acciones-reserva" aria-label="Acciones de la reserva">
+    <button class="boton-reserva-secundario" id="anadirCalendario" type="button"
+            onclick="anadirCalendario()">Añadir a calendario</button>
+    <a class="boton-reserva-secundario" id="guardarEnCuenta" href="inicio.html?return=reservada.html">Guardar en Mi cuenta</a>
+    <a class="boton-reserva-volver" href="index.html">Volver al inicio</a>
+  </section>
+</main>
+
+<script>
+  const parametros = new URLSearchParams(location.search);
+  const codigo = parametros.get('codigo');
+  const fecha = parametros.get('fecha');
+  const hora = parametros.get('hora');
+  const minutos = Number(parametros.get('minutos'));
+  const servicios = parametros.get('servicios') || '';
+  const reservaValida = Boolean(codigo && fecha && hora && Number.isFinite(minutos) && minutos > 0);
+  const codigoReserva = document.getElementById('codigoReserva');
+  const estadoReserva = document.getElementById('estadoReserva');
+  const botonCalendario = document.getElementById('anadirCalendario');
+  document.getElementById('guardarEnCuenta').href =
+    'inicio.html?return=' + encodeURIComponent('reservada.html' + location.search);
+
+  if (reservaValida) {
+    codigoReserva.textContent = 'Código de reserva: ' + codigo;
+  } else {
+    codigoReserva.hidden = true;
+    estadoReserva.hidden = false;
+    estadoReserva.textContent = 'No se encontró una reserva activa. Vuelve al inicio para empezar.';
+    botonCalendario.disabled = true;
+  }
+
+  function escaparIcs(texto) {
+    return texto.replace(/\\/g, '\\\\').replace(/\n/g, '\\n')
+      .replace(/,/g, '\\,').replace(/;/g, '\\;');
+  }
+
+  function fechaIcs(fecha) {
+    return fecha.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  }
+
+  function anadirCalendario() {
+    if (!reservaValida) return;
+
+    const inicio = new Date(fecha + 'T' + hora + ':00');
+    const fin = new Date(inicio.getTime() + minutos * 60 * 1000);
+    const direccion = 'Calle Imaginaria de la Belleza 12, Madrid';
+    const detalle = 'Reserva ' + codigo + (servicios ? ' - ' + servicios : '');
+    const contenido = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//LOVELY//Reserva//ES',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:' + codigo + '@lovely.local',
+      'DTSTAMP:' + fechaIcs(new Date()),
+      'DTSTART:' + fechaIcs(inicio),
+      'DTEND:' + fechaIcs(fin),
+      'SUMMARY:Cita en LOVELY',
+      'DESCRIPTION:' + escaparIcs(detalle),
+      'LOCATION:' + escaparIcs(direccion),
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n') + '\r\n';
+    const archivo = new Blob([contenido], { type: 'text/calendar;charset=utf-8' });
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(archivo);
+    enlace.download = 'reserva-' + codigo + '.ics';
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+  }
+</script>
+</body>
+</html>
