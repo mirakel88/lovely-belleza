@@ -30,6 +30,9 @@
 </header>
 <!-- SALUDO: JavaScript escribe aquí "Hola" o "Hola, Nombre" -->
 <p class="saludo" id="saludo"></p>
+<p class="cuenta-estado" id="estadoBorrador" role="status" aria-live="polite">
+  Recuperando tu reserva...
+</p>
 <!-- <h2>Nuestros servicios</h2>-->
 <section id="servicios"></section>
 
@@ -38,7 +41,7 @@
 
 <div class="barra">
   <span id="resumen"></span>
-  <button id="continuar" onclick="continuar()">Continuar</button>
+  <button id="continuar" onclick="continuar()" disabled>Continuar</button>
 </div>
 <!-- NAVEGACIÓN INFERIOR -->
 <nav class="nav">
@@ -46,6 +49,9 @@
   <a href="inicio.html?return=servicios.html">Mi cuenta</a>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="borrador-reserva.js"></script>
 <script>
   // 10. DATOS: una lista de servicios y otra de packs. Cada uno es un "objeto"
   const servicios = [
@@ -61,18 +67,34 @@
 
   // 11. MEMORIA: aquí guardamos los identificadores de lo que va eligiendo
   const idsPermitidos = new Set([...servicios, ...packs].map(item => item.id));
-  const claveBorrador = 'lovelyBorradorReserva';
-  const borrador = JSON.parse(localStorage.getItem(claveBorrador) || '{}');
-  const parametrosIniciales = new URLSearchParams(location.search);
-  const seleccionInicial = parametrosIniciales.has('ids')
-    ? parametrosIniciales.get('ids')
-    : Array.isArray(borrador.servicios) ? borrador.servicios.join(',') : '';
-  let elegidos = seleccionInicial
-    ? seleccionInicial.split(',').filter(id => idsPermitidos.has(id))
-    : [];
+  const borrador = {};
+  const estadoBorrador = document.getElementById('estadoBorrador');
+  let tokenBorrador;
+  let elegidos = [];
+  let escrituras = Promise.resolve();
+  let versionBorrador = 0;
+  let errorGuardado = null;
+  let serviciosListos = false;
+  let falloCargaBorrador = false;
+
   function guardarServicios() {
-    borrador.servicios = elegidos;
-    localStorage.setItem(claveBorrador, JSON.stringify(borrador));
+    borrador.servicios = elegidos.slice();
+    const snapshot = { ...borrador, servicios: borrador.servicios.slice() };
+    const version = ++versionBorrador;
+    escrituras = escrituras.then(async () => {
+      await window.LovelyBorradorReserva.guardar(tokenBorrador, snapshot);
+      if (version === versionBorrador) {
+        errorGuardado = null;
+        estadoBorrador.textContent = '';
+      }
+    }).catch(error => {
+      errorGuardado = error;
+      console.error('No se pudo guardar la selección en el servidor:', error);
+      if (version === versionBorrador) {
+        estadoBorrador.textContent = 'No se pudo guardar tu selección. Comprueba tu conexión e inténtalo de nuevo.';
+      }
+    });
+    return escrituras;
   }
   guardarServicios();
 
@@ -134,8 +156,13 @@
     document.getElementById('continuar').disabled = elegidos.length === 0;
   }
     // TENDENCIAS: abre un aviso al pulsar el botón dorado
-  function verTendencias(event) {
+  async function verTendencias(event) {
     event.stopPropagation(); // Evita que la tarjeta se marque como elegida
+    await guardarServicios();
+    if (errorGuardado) {
+      estadoBorrador.textContent = 'No se pudo guardar tu selección. Comprueba tu conexión e inténtalo de nuevo.';
+      return;
+    }
     location.href = 'tendencias-espera.html?ids=' + encodeURIComponent(elegidos.join(','));
 
   }
@@ -147,15 +174,61 @@
   }
 
   // CONTINUAR: si hay algo elegido, abre la pantalla de día y hora llevando los identificadores
-  function continuar() {
+  async function continuar() {
     if (elegidos.length === 0) { alert('Elige al menos un servicio'); return; }
+    await guardarServicios();
+    if (errorGuardado) {
+      estadoBorrador.textContent = 'No se pudo guardar tu selección. Comprueba tu conexión e inténtalo de nuevo.';
+      return;
+    }
     location.href = 'diayhora.html?ids=' + elegidos.join(',');
   }
 
-  // 15. ARRANQUE: dibujamos todo al abrir la página
-  saludar();
-  pintar();
-  pintar();
+  async function iniciarServicios() {
+    try {
+      const resultado = await window.LovelyBorradorReserva.cargar();
+      tokenBorrador = resultado.token;
+      Object.assign(borrador, resultado.borrador);
+      const parametrosIniciales = new URLSearchParams(location.search);
+      const seleccionInicial = parametrosIniciales.has('ids')
+        ? parametrosIniciales.get('ids')
+        : borrador.servicios.join(',');
+      elegidos = seleccionInicial
+        ? seleccionInicial.split(',').filter(id => idsPermitidos.has(id))
+        : [];
+      saludar();
+      pintar();
+      serviciosListos = true;
+      await guardarServicios();
+    } catch (error) {
+      falloCargaBorrador = true;
+      console.error('No se pudo recuperar el borrador de reserva:', error);
+      estadoBorrador.textContent = 'No se pudo cargar el borrador desde Supabase. Comprueba la conexión y que la migración de borradores esté aplicada.';
+    }
+  }
+
+  document.querySelectorAll('.nav a').forEach(enlace => {
+    enlace.addEventListener('click', async event => {
+      event.preventDefault();
+      if (!serviciosListos) {
+        if (falloCargaBorrador) {
+          location.href = enlace.href;
+          return;
+        }
+        estadoBorrador.textContent = 'Espera a que se recupere tu reserva antes de salir.';
+        return;
+      }
+      const destino = enlace.href;
+      await guardarServicios();
+      if (errorGuardado) {
+        estadoBorrador.textContent = 'No se pudo guardar tu selección. Comprueba tu conexión e inténtalo de nuevo.';
+        return;
+      }
+      location.href = destino;
+    });
+  });
+
+  iniciarServicios();
 </script>
 </body>
 </html>
