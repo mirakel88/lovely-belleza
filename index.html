@@ -37,9 +37,6 @@
     <button class="agendar boton-carga-empezar" id="empezar" type="button" disabled>Empezar</button>
   </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="borrador-reserva.js"></script>
 <script>
   const imagenesServicio = ['pelo', 'mano', 'cara', 'colores'];
   const barraProgreso = document.querySelector('.carga-barra');
@@ -70,18 +67,10 @@
     botonEmpezar.disabled = fotosCargadas !== imagenesServicio.length;
   }
 
-  botonEmpezar.addEventListener('click', async () => {
+  botonEmpezar.addEventListener('click', () => {
     if (botonEmpezar.disabled) return;
-    botonEmpezar.disabled = true;
-    estadoCarga.textContent = 'Preparando una nueva reserva...';
-    try {
-      await window.LovelyBorradorReserva.limpiarActual();
-      location.href = 'servicios.html';
-    } catch (error) {
-      console.error('No se pudo limpiar el borrador anterior:', error);
-      estadoCarga.textContent = 'No se pudo limpiar el borrador anterior. Comprueba la conexión y que la migración de borradores esté aplicada.';
-      botonEmpezar.disabled = false;
-    }
+    localStorage.removeItem('lovelyBorradorReserva');
+    location.href = 'servicios.html';
   });
 
   actualizarProgreso();
