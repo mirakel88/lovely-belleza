@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVELY · Inicio de sesión</title>
+  <link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="cuenta-pagina">
+  <header class="superior">
+    <a id="volver" href="index.html">← Volver</a>
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--color-texto)"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="var(--color-texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </header>
+
+  <main class="cuenta-contenido">
+    <form class="cuenta-form" id="inicioForm">
+      <h2>Inicio de sesión</h2>
+      <p class="cuenta-ayuda">Los campos marcados con * son obligatorios.</p>
+
+      <label for="correo">Correo electrónico <span>* Obligatorio</span></label>
+      <input id="correo" name="correo" type="email" placeholder="tu@correo.com"
+             autocomplete="email" required>
+
+      <label for="password">Contraseña <span>* Obligatoria</span></label>
+      <input id="password" name="password" type="password" placeholder="Mínimo 8 caracteres"
+             autocomplete="current-password" minlength="8" required>
+
+      <button class="agendar" type="submit">Entrar</button>
+      <p class="cuenta-estado" id="inicioEstado" role="status" aria-live="polite"></p>
+      <a class="cuenta-enlace" id="crearCuenta" href="registro.html">Crear cuenta</a>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const parametros = new URLSearchParams(location.search);
+    const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
+    const origenSolicitado = parametros.get('return') || 'index.html';
+    const origen = destinosPermitidos.includes(origenSolicitado.split('?')[0])
+      ? origenSolicitado
+      : 'index.html';
+    document.getElementById('volver').href = origen;
+    document.getElementById('crearCuenta').href =
+      'registro.html?return=' + encodeURIComponent(origen);
+
+    window.lovelySupabase.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error('No se pudo comprobar la sesión:', error);
+        document.getElementById('inicioEstado').textContent =
+          'No se pudo comprobar la sesión. Inténtalo de nuevo.';
+        return;
+      }
+      if (data.session) {
+        location.href = 'mi-cuenta.html?return=' + encodeURIComponent(origen);
+      }
+    }).catch(error => {
+      console.error('No se pudo conectar con Supabase Auth:', error);
+      document.getElementById('inicioEstado').textContent =
+        'No se pudo comprobar la sesión. Comprueba tu conexión e inténtalo de nuevo.';
+    });
+
+    document.getElementById('inicioForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const estado = document.getElementById('inicioEstado');
+      const boton = event.currentTarget.querySelector('button[type="submit"]');
+      estado.textContent = 'Iniciando sesión…';
+      boton.disabled = true;
+      try {
+        const { error } = await window.lovelySupabase.auth.signInWithPassword({
+          email: document.getElementById('correo').value.trim(),
+          password: document.getElementById('password').value
+        });
+        if (error) {
+          estado.textContent = error.message;
+          return;
+        }
+        location.href = 'mi-cuenta.html?return=' + encodeURIComponent(origen);
+      } catch (error) {
+        console.error('No se pudo iniciar sesión:', error);
+        estado.textContent = 'No se pudo conectar para iniciar sesión. Inténtalo de nuevo.';
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

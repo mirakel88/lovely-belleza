@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVELY · Crear cuenta</title>
+  <link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="cuenta-pagina">
+  <header class="superior">
+    <a id="volver" href="index.html">← Volver</a>
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--color-texto)"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="var(--color-texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </header>
+
+  <main class="cuenta-contenido">
+    <form class="cuenta-form" id="registroForm">
+      <h2>Crea tu cuenta</h2>
+      <p class="cuenta-ayuda">El correo se usa para iniciar sesión. No guardamos tu contraseña en la tabla de reservas.</p>
+
+      <label for="nombre">Nombre usuario <span>* Obligatorio</span></label>
+      <input id="nombre" name="nombre" type="text" placeholder="Tu nombre"
+             autocomplete="username" required>
+
+      <label for="password">Contraseña <span>* Obligatoria</span></label>
+      <input id="password" name="password" type="password" placeholder="Mínimo 8 caracteres"
+             autocomplete="new-password" minlength="8" required>
+
+      <label for="correo" id="correoLabel">Correo para iniciar sesión <span>* Obligatorio</span></label>
+      <input id="correo" name="correo" type="email" placeholder="tu@correo.com"
+             autocomplete="email" required>
+
+      <fieldset>
+        <legend>¿Cómo prefieres que contactemos en caso necesario?</legend>
+        <label class="cuenta-opcion">
+          <input type="radio" name="aviso" value="correo" checked>
+          Por correo
+        </label>
+        <label class="cuenta-opcion">
+          <input type="radio" name="aviso" value="telefono">
+          Por teléfono
+        </label>
+      </fieldset>
+
+      <div id="telefonoContactoGrupo" hidden>
+        <label for="telefonoContacto">Teléfono de contacto <span>* Obligatorio</span></label>
+        <input id="telefonoContacto" name="telefonoContacto" type="tel"
+               placeholder="Mínimo 9 números" inputmode="numeric" autocomplete="tel"
+               pattern="[0-9]{9,15}" minlength="9" maxlength="15">
+      </div>
+
+      <button class="agendar" type="submit">Registrarme</button>
+      <p class="cuenta-estado" id="registroEstado" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const parametros = new URLSearchParams(location.search);
+    const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
+    const origenSolicitado = parametros.get('return') || 'index.html';
+    const origen = destinosPermitidos.includes(origenSolicitado.split('?')[0])
+      ? origenSolicitado
+      : 'index.html';
+    document.getElementById('volver').href = origen;
+
+    const telefonoContactoGrupo = document.getElementById('telefonoContactoGrupo');
+    const telefonoContacto = document.getElementById('telefonoContacto');
+    const opcionesAviso = document.querySelectorAll('input[name="aviso"]');
+    function actualizarContacto() {
+      const porTelefono = document.querySelector('input[name="aviso"]:checked').value === 'telefono';
+      telefonoContactoGrupo.hidden = !porTelefono;
+      telefonoContacto.required = porTelefono;
+    }
+    opcionesAviso.forEach(opcion => opcion.addEventListener('change', actualizarContacto));
+    actualizarContacto();
+
+    document.getElementById('registroForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const estado = document.getElementById('registroEstado');
+      const boton = event.currentTarget.querySelector('button[type="submit"]');
+      const nombre = document.getElementById('nombre').value.trim();
+      const correo = document.getElementById('correo').value.trim();
+      const password = document.getElementById('password').value;
+      const aviso = document.querySelector('input[name="aviso"]:checked').value;
+      const telefono = telefonoContacto.value.replace(/[^0-9]/g, '');
+      estado.textContent = 'Creando la cuenta…';
+      boton.disabled = true;
+
+      try {
+        const { data, error } = await window.lovelySupabase.auth.signUp({
+          email: correo,
+          password,
+          options: {
+            emailRedirectTo: window.LOVELY_APP_URL + '/inicio.html?return=' +
+              encodeURIComponent(origen),
+            data: {
+              nombre,
+              aviso,
+              telefonoContacto: aviso === 'telefono' ? telefono : null
+            }
+          }
+        });
+        if (error) {
+          estado.textContent = error.message;
+          return;
+        }
+        if (data.session) {
+          location.href = 'mi-cuenta.html?return=' + encodeURIComponent(origen);
+          return;
+        }
+        estado.textContent = 'Cuenta creada. Confirma tu correo para poder iniciar sesión.';
+      } catch (error) {
+        console.error('No se pudo completar el registro:', error);
+        estado.textContent = 'No se pudo conectar para crear la cuenta. Inténtalo de nuevo.';
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVELY · Mi cuenta</title>
+  <link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="cuenta-pagina">
+  <header class="superior">
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--color-texto)"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="var(--color-texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </header>
+
+  <main class="cuenta-contenido cuenta-reservas">
+    <h2>Mi cuenta</h2>
+    <nav class="cuenta-enlaces" aria-label="Opciones de cuenta">
+      <a href="#cambio-contrasena" id="enlaceCambioContrasena"
+         aria-controls="cambioContrasena" aria-expanded="false">Cambio de contraseña</a>
+      <a href="#eliminacion-cuenta" id="enlaceEliminacionCuenta"
+         aria-controls="eliminacionCuenta" aria-expanded="false">Eliminación de cuenta</a>
+    </nav>
+    <section id="cambioContrasena" hidden>
+      <form class="cuenta-form" id="formCambioContrasena">
+        <h2>Cambiar contraseña</h2>
+        <p class="cuenta-ayuda">Confirma tu contraseña actual y escribe una nueva.</p>
+        <label for="contrasenaActual">Contraseña actual</label>
+        <input id="contrasenaActual" name="contrasenaActual" type="password"
+               autocomplete="current-password" required>
+        <label for="contrasenaNueva">Nueva contraseña</label>
+        <input id="contrasenaNueva" name="contrasenaNueva" type="password"
+               autocomplete="new-password" required>
+        <label for="confirmarContrasena">Repite la nueva contraseña</label>
+        <input id="confirmarContrasena" name="confirmarContrasena" type="password"
+               autocomplete="new-password" required>
+        <p class="cuenta-estado" id="estadoContrasena" role="status" aria-live="polite"></p>
+        <div class="cuenta-acciones">
+          <button class="agendar" type="submit">Guardar nueva contraseña</button>
+          <button class="boton-reserva-secundario" id="cancelarCambioContrasena"
+                  type="button">Cancelar</button>
+        </div>
+      </form>
+    </section>
+    <section id="eliminacionCuenta" hidden>
+      <form class="cuenta-form" id="formEliminacionCuenta">
+        <h2>Eliminar cuenta</h2>
+        <p class="cuenta-ayuda">
+          Esta acción es permanente. Tus citas y sus datos de contacto se conservarán.
+        </p>
+        <label for="contrasenaEliminarCuenta">Contraseña actual</label>
+        <input id="contrasenaEliminarCuenta" name="contrasenaEliminarCuenta" type="password"
+               autocomplete="current-password" required>
+        <label for="confirmacionEliminarCuenta">Escribe ELIMINAR para confirmar</label>
+        <input id="confirmacionEliminarCuenta" name="confirmacionEliminarCuenta" type="text"
+               autocomplete="off" required>
+        <p class="cuenta-estado" id="estadoEliminacionCuenta" role="status" aria-live="polite"></p>
+        <div class="cuenta-acciones">
+          <button class="agendar" type="submit">Eliminar mi cuenta</button>
+          <button class="boton-reserva-secundario" id="cancelarEliminacionCuenta"
+                  type="button">Cancelar</button>
+        </div>
+      </form>
+    </section>
+    <p class="cuenta-estado" id="estadoOpcionCuenta" role="status" aria-live="polite"></p>
+    <p class="cuenta-ayuda" id="estadoReservas" role="status" aria-live="polite">Cargando tus citas…</p>
+    <section id="reservas" aria-label="Mis citas"></section>
+
+    <div class="cuenta-acciones">
+      <a class="boton-reserva-secundario" id="salir" href="index.html">Salir</a>
+      <button class="agendar" id="cerrarSesion" type="button">Cerrar sesión</button>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
+    const origenSolicitado = new URLSearchParams(location.search).get('return') || 'index.html';
+    const origen = destinosPermitidos.includes(origenSolicitado.split('?')[0])
+      ? origenSolicitado
+      : 'index.html';
+    document.getElementById('salir').href = origen;
+    document.getElementById('cerrarSesion').addEventListener('click', async () => {
+      try {
+        const { error } = await window.lovelySupabase.auth.signOut();
+        if (error) {
+          console.error('No se pudo cerrar la sesión:', error);
+          document.getElementById('estadoReservas').textContent =
+            'No se pudo cerrar la sesión. Inténtalo de nuevo.';
+          return;
+        }
+        location.href = origen;
+      } catch (error) {
+        console.error('No se pudo contactar con Supabase al cerrar sesión:', error);
+        document.getElementById('estadoReservas').textContent =
+          'No se pudo cerrar la sesión. Comprueba tu conexión e inténtalo de nuevo.';
+      }
+    });
+    const enlaceCambioContrasena = document.getElementById('enlaceCambioContrasena');
+    const seccionCambioContrasena = document.getElementById('cambioContrasena');
+    const formularioCambioContrasena = document.getElementById('formCambioContrasena');
+    const enlaceEliminacionCuenta = document.getElementById('enlaceEliminacionCuenta');
+    const seccionEliminacionCuenta = document.getElementById('eliminacionCuenta');
+    const formularioEliminacionCuenta = document.getElementById('formEliminacionCuenta');
+    function cerrarFormularioCuenta(seccion, formulario, enlace, idEstado) {
+      formulario.reset();
+      document.getElementById(idEstado).textContent = '';
+      seccion.hidden = true;
+      enlace.setAttribute('aria-expanded', 'false');
+    }
+
+    function hayAccionCuentaEnCurso() {
+      return [formularioCambioContrasena, formularioEliminacionCuenta].some(formulario =>
+        formulario.querySelector('button[type="submit"]').disabled
+      );
+    }
+
+    enlaceCambioContrasena.addEventListener('click', event => {
+      event.preventDefault();
+      if (hayAccionCuentaEnCurso()) return;
+      const mostrar = seccionCambioContrasena.hidden;
+      document.getElementById('estadoOpcionCuenta').textContent = '';
+      if (mostrar) {
+        cerrarFormularioCuenta(
+          seccionEliminacionCuenta, formularioEliminacionCuenta,
+          enlaceEliminacionCuenta, 'estadoEliminacionCuenta'
+        );
+        seccionCambioContrasena.hidden = false;
+        enlaceCambioContrasena.setAttribute('aria-expanded', 'true');
+        document.getElementById('contrasenaActual').focus();
+      } else {
+        cerrarFormularioCuenta(
+          seccionCambioContrasena, formularioCambioContrasena,
+          enlaceCambioContrasena, 'estadoContrasena'
+        );
+      }
+    });
+    enlaceEliminacionCuenta.addEventListener('click', event => {
+      event.preventDefault();
+      if (hayAccionCuentaEnCurso()) return;
+      const mostrar = seccionEliminacionCuenta.hidden;
+      document.getElementById('estadoOpcionCuenta').textContent = '';
+      if (mostrar) {
+        cerrarFormularioCuenta(
+          seccionCambioContrasena, formularioCambioContrasena,
+          enlaceCambioContrasena, 'estadoContrasena'
+        );
+        seccionEliminacionCuenta.hidden = false;
+        enlaceEliminacionCuenta.setAttribute('aria-expanded', 'true');
+        document.getElementById('contrasenaEliminarCuenta').focus();
+      } else {
+        cerrarFormularioCuenta(
+          seccionEliminacionCuenta, formularioEliminacionCuenta,
+          enlaceEliminacionCuenta, 'estadoEliminacionCuenta'
+        );
+      }
+    });
+    document.getElementById('cancelarCambioContrasena').addEventListener('click', () => {
+      cerrarFormularioCuenta(
+        seccionCambioContrasena, formularioCambioContrasena,
+        enlaceCambioContrasena, 'estadoContrasena'
+      );
+      enlaceCambioContrasena.focus();
+    });
+    document.getElementById('cancelarEliminacionCuenta').addEventListener('click', () => {
+      cerrarFormularioCuenta(
+        seccionEliminacionCuenta, formularioEliminacionCuenta,
+        enlaceEliminacionCuenta, 'estadoEliminacionCuenta'
+      );
+      enlaceEliminacionCuenta.focus();
+    });
+
+    document.querySelectorAll(
+      '.cuenta-enlaces a:not(#enlaceCambioContrasena):not(#enlaceEliminacionCuenta)'
+    ).forEach(enlace => {
+      enlace.addEventListener('click', event => {
+        event.preventDefault();
+        document.getElementById('estadoOpcionCuenta').textContent =
+          'Esta opción estará disponible cuando se conecte la cuenta.';
+      });
+    });
+
+    document.getElementById('formCambioContrasena').addEventListener('submit', async event => {
+      event.preventDefault();
+      const formulario = event.currentTarget;
+      const estado = document.getElementById('estadoContrasena');
+      const boton = formulario.querySelector('button[type="submit"]');
+      const botonCancelar = document.getElementById('cancelarCambioContrasena');
+      const contrasenaActual = document.getElementById('contrasenaActual').value;
+      const contrasenaNueva = document.getElementById('contrasenaNueva').value;
+      const confirmarContrasena = document.getElementById('confirmarContrasena').value;
+
+      if (contrasenaNueva !== confirmarContrasena) {
+        estado.textContent = 'Las nuevas contraseñas no coinciden.';
+        document.getElementById('confirmarContrasena').focus();
+        return;
+      }
+      if (contrasenaNueva === contrasenaActual) {
+        estado.textContent = 'La nueva contraseña debe ser distinta de la actual.';
+        document.getElementById('contrasenaNueva').focus();
+        return;
+      }
+
+      boton.disabled = true;
+      botonCancelar.disabled = true;
+      boton.textContent = 'Cambiando contraseña…';
+      estado.textContent = 'Verificando tu contraseña actual…';
+      try {
+        const { data: userData, error: userError } =
+          await window.lovelySupabase.auth.getUser();
+        if (userError || !userData.user || !userData.user.email) {
+          if (userError) console.error('No se pudo validar la sesión:', userError);
+          estado.textContent = 'Tu sesión no es válida. Inicia sesión de nuevo e inténtalo.';
+          return;
+        }
+
+        const { error: reauthenticationError } =
+          await window.lovelySupabase.auth.signInWithPassword({
+            email: userData.user.email,
+            password: contrasenaActual
+          });
+        if (reauthenticationError) {
+          console.error('No se pudo verificar la contraseña actual:', reauthenticationError);
+          estado.textContent = reauthenticationError.code === 'invalid_credentials'
+            ? 'La contraseña actual no es correcta.'
+            : 'No se pudo verificar tu contraseña actual. Inténtalo de nuevo.';
+          return;
+        }
+
+        const { error: updateError } = await window.lovelySupabase.auth.updateUser({
+          password: contrasenaNueva
+        });
+        if (updateError) {
+          console.error('Supabase no pudo actualizar la contraseña:', updateError);
+          estado.textContent =
+            'No se pudo cambiar la contraseña. Revisa los requisitos e inténtalo de nuevo.';
+          return;
+        }
+
+        formulario.reset();
+        estado.textContent = 'Tu contraseña se ha cambiado correctamente.';
+      } catch (error) {
+        console.error('No se pudo cambiar la contraseña:', error);
+        estado.textContent =
+          'No se pudo conectar para cambiar la contraseña. Comprueba tu conexión e inténtalo de nuevo.';
+      } finally {
+        boton.disabled = false;
+        botonCancelar.disabled = false;
+        boton.textContent = 'Guardar nueva contraseña';
+      }
+    });
+
+    formularioEliminacionCuenta.addEventListener('submit', async event => {
+      event.preventDefault();
+      const estado = document.getElementById('estadoEliminacionCuenta');
+      const boton = formularioEliminacionCuenta.querySelector('button[type="submit"]');
+      const botonCancelar = document.getElementById('cancelarEliminacionCuenta');
+      const contrasena = document.getElementById('contrasenaEliminarCuenta').value;
+      const confirmacion = document.getElementById('confirmacionEliminarCuenta').value;
+
+      if (confirmacion !== 'ELIMINAR') {
+        estado.textContent = 'Escribe ELIMINAR exactamente para confirmar.';
+        document.getElementById('confirmacionEliminarCuenta').focus();
+        return;
+      }
+
+      boton.disabled = true;
+      botonCancelar.disabled = true;
+      boton.textContent = 'Eliminando cuenta…';
+      estado.textContent = 'Verificando tu contraseña actual…';
+      try {
+        const { data: userData, error: userError } =
+          await window.lovelySupabase.auth.getUser();
+        if (userError || !userData.user || !userData.user.email) {
+          if (userError) console.error('No se pudo validar la sesión:', userError);
+          estado.textContent = 'Tu sesión no es válida. Inicia sesión de nuevo e inténtalo.';
+          return;
+        }
+
+        const { error: reauthenticationError } =
+          await window.lovelySupabase.auth.signInWithPassword({
+            email: userData.user.email,
+            password: contrasena
+          });
+        if (reauthenticationError) {
+          console.error('No se pudo verificar la contraseña actual:', reauthenticationError);
+          estado.textContent = reauthenticationError.code === 'invalid_credentials'
+            ? 'La contraseña actual no es correcta.'
+            : 'No se pudo verificar tu contraseña actual. Inténtalo de nuevo.';
+          return;
+        }
+
+        estado.textContent = 'Eliminando la cuenta…';
+        const { error: deletionError } =
+          await window.lovelySupabase.functions.invoke('eliminar-cuenta', {
+            body: { password: contrasena }
+          });
+        if (deletionError) {
+          console.error('Supabase no pudo eliminar la cuenta:', deletionError);
+          estado.textContent =
+            'No se pudo eliminar la cuenta. Inténtalo de nuevo más tarde.';
+          return;
+        }
+
+        estado.textContent = 'Cuenta eliminada. Volviendo al inicio…';
+        try {
+          const { error: signOutError } =
+            await window.lovelySupabase.auth.signOut({ scope: 'local' });
+          if (signOutError) console.error('No se pudo limpiar la sesión local:', signOutError);
+        } catch (signOutError) {
+          console.error('No se pudo limpiar la sesión local:', signOutError);
+        }
+        location.href = 'index.html';
+      } catch (error) {
+        console.error('No se pudo completar la eliminación de la cuenta:', error);
+        estado.textContent =
+          'No se pudo conectar para eliminar la cuenta. Comprueba tu conexión e inténtalo de nuevo.';
+      } finally {
+        boton.disabled = false;
+        botonCancelar.disabled = false;
+        boton.textContent = 'Eliminar mi cuenta';
+      }
+    });
+
+    function agregarDato(lista, etiqueta, valor) {
+      if (!valor) return;
+      const termino = document.createElement('dt');
+      termino.textContent = etiqueta;
+      const detalle = document.createElement('dd');
+      detalle.textContent = valor;
+      lista.append(termino, detalle);
+    }
+
+    function pintarReserva(reserva, esDueno) {
+      const articulo = document.createElement('article');
+      articulo.className = 'cuenta-reserva';
+      const titulo = document.createElement('h3');
+      titulo.textContent = 'Cita · ' + reserva.citaCodigo;
+      articulo.appendChild(titulo);
+
+      const datos = document.createElement('dl');
+      agregarDato(datos, 'Nombre', reserva.citaNombre);
+      agregarDato(datos, 'Correo', reserva.cuentaEmail);
+      agregarDato(datos, 'Teléfono', reserva.citaTelefono);
+      agregarDato(datos, 'Día', new Date(reserva.citaDia + 'T00:00:00').toLocaleDateString('es-ES', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }));
+      agregarDato(datos, 'Servicios', reserva.citaServicio);
+      articulo.appendChild(datos);
+
+      if (esDueno) {
+        const cancelar = document.createElement('button');
+        cancelar.type = 'button';
+        cancelar.className = 'agendar';
+        cancelar.textContent = 'Cancelar cita';
+        cancelar.addEventListener('click', () => {
+          cancelarReserva(reserva.id, cancelar).catch(error => {
+            console.error('No se pudo cancelar la cita:', error);
+            document.getElementById('estadoReservas').textContent =
+              'No se pudo cancelar la cita. Inténtalo de nuevo.';
+            cancelar.disabled = false;
+          });
+        });
+        articulo.appendChild(cancelar);
+      }
+      document.getElementById('reservas').appendChild(articulo);
+    }
+
+    async function cancelarReserva(id, boton) {
+      if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
+      boton.disabled = true;
+      try {
+        const { error } = await window.lovelySupabase
+          .from('tablalovely')
+          .delete()
+          .eq('id', id);
+        if (error) {
+          console.error('No se pudo cancelar la cita:', error);
+          document.getElementById('estadoReservas').textContent =
+            'No se pudo cancelar la cita. Inténtalo de nuevo.';
+          boton.disabled = false;
+          return;
+        }
+        await cargarReservas();
+      } catch (error) {
+        console.error('No se pudo contactar con Supabase al cancelar:', error);
+        document.getElementById('estadoReservas').textContent =
+          'No se pudo cancelar la cita. Comprueba tu conexión e inténtalo de nuevo.';
+        boton.disabled = false;
+      }
+    }
+
+    async function cargarReservas() {
+      const estado = document.getElementById('estadoReservas');
+      const contenedor = document.getElementById('reservas');
+      const { data: sessionData, error: sessionError } =
+        await window.lovelySupabase.auth.getSession();
+      if (sessionError) {
+        console.error('No se pudo comprobar la sesión:', sessionError);
+        estado.textContent = 'No se pudo comprobar tu sesión. Recarga e inténtalo de nuevo.';
+        return;
+      }
+      if (!sessionData.session) {
+        location.href = 'inicio.html?return=' + encodeURIComponent(origen);
+        return;
+      }
+
+      const { data: userData, error: userError } = await window.lovelySupabase.auth.getUser();
+      if (userError) {
+        console.error('No se pudo validar la sesión:', userError);
+        estado.textContent = 'No se pudo validar tu sesión. Recarga e inténtalo de nuevo.';
+        return;
+      }
+
+      const esDueno = userData.user.id === window.LOVELY_OWNER_USER_ID;
+      const { data, error } = await window.lovelySupabase
+        .from('tablalovely')
+        .select('id,citaCodigo,citaNombre,citaTelefono,citaDia,citaServicio,cuentaEmail')
+        .order('citaDia', { ascending: true })
+        .order('citaHora', { ascending: true });
+      if (error) {
+        console.error('No se pudieron cargar las citas:', error);
+        estado.textContent = 'No se pudieron cargar las citas. Inténtalo de nuevo.';
+        return;
+      }
+
+      contenedor.replaceChildren();
+      if (!data.length) {
+        estado.textContent = esDueno ? 'No hay citas reservadas.' : 'Todavía no tienes citas reservadas.';
+        return;
+      }
+      estado.textContent = esDueno ? 'Citas reservadas:' : 'Tus citas:';
+      data.forEach(reserva => pintarReserva(reserva, esDueno));
+    }
+
+    cargarReservas().catch(error => {
+      console.error('No se pudieron cargar las citas:', error);
+      document.getElementById('estadoReservas').textContent =
+        'No se pudieron cargar las citas. Inténtalo de nuevo.';
+    });
+  </script>
+</body>
+</html>

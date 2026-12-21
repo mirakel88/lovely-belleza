@@ -685,6 +685,183 @@ body.pantalla-carga {
   border: 0;
 }
 
+body.cuenta-pagina {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding-bottom: 32px;
+  background: #fff;
+}
+
+.cuenta-pagina .superior {
+  background: #fff;
+  background-image: none;
+}
+
+.cuenta-contenido {
+  box-sizing: border-box;
+  width: min(calc(100% - 32px), 520px);
+  margin: 32px auto;
+}
+
+.cuenta-form,
+.cuenta-reserva {
+  padding: 24px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(107, 45, 66, .12);
+}
+
+.cuenta-form h2,
+.cuenta-reservas > h2 {
+  margin: 0 0 12px;
+}
+
+.cuenta-ayuda,
+.cuenta-estado {
+  color: var(--color-texto);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.cuenta-form > label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0 6px;
+  color: var(--color-texto);
+  font-weight: bold;
+}
+
+.cuenta-form > label span {
+  color: var(--color-texto-enfasis);
+  font-size: .8rem;
+  font-weight: normal;
+}
+
+.cuenta-form > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c9b8bc;
+  border-radius: 10px;
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.cuenta-form #telefonoContactoGrupo label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0 6px;
+  color: var(--color-texto);
+  font-weight: bold;
+}
+
+.cuenta-form #telefonoContactoGrupo label span {
+  color: var(--color-texto-enfasis);
+  font-size: .8rem;
+  font-weight: normal;
+}
+
+.cuenta-form #telefonoContactoGrupo input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c9b8bc;
+  border-radius: 10px;
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.cuenta-form fieldset {
+  margin: 20px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 10px;
+}
+
+.cuenta-form legend {
+  padding: 0 4px;
+  color: var(--color-texto);
+  font-weight: bold;
+}
+
+.cuenta-opcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.cuenta-form .agendar {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.cuenta-enlace {
+  display: block;
+  margin-top: 18px;
+  color: var(--color-texto-enlace);
+  text-align: center;
+}
+
+.cuenta-enlaces {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.cuenta-enlaces a {
+  color: var(--color-accion);
+}
+
+.cuenta-reservas > .cuenta-ayuda {
+  margin-bottom: 20px;
+}
+
+.cuenta-reserva {
+  margin-top: 16px;
+}
+
+.cuenta-reserva h3 {
+  margin-top: 0;
+  color: var(--color-titulo);
+}
+
+.cuenta-reserva dl {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) 2fr;
+  gap: 10px 14px;
+  margin: 0;
+}
+
+.cuenta-reserva dt {
+  font-weight: bold;
+}
+
+.cuenta-reserva dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cuenta-acciones {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  margin-top: 24px;
+}
+
+.cuenta-acciones .boton-reserva-secundario,
+.cuenta-acciones .agendar {
+  width: min(100%, 300px);
+  margin: 0;
+  text-align: center;
+  text-decoration: none;
+}
+
 @media (max-width: 360px) {
   .superior {
     padding-right: 8px;
