@@ -50,12 +50,12 @@
 
 <!-- 14. DATOS DE CONTACTO -->
 <div class="contacto">
-  <input type="text" id="nombre" placeholder="Nombre" disabled>
-  <input type="tel" id="telefono" placeholder="Teléfono" inputmode="numeric" disabled
+  <input type="text" id="nombre" placeholder="Nombre">
+  <input type="tel" id="telefono" placeholder="Teléfono" inputmode="numeric"
          autocomplete="tel" pattern="[0-9]{9,}" minlength="9"
          title="Introduce al menos 9 números">
-<button class="agendar" id="agendarBtn" onclick="agendar()" disabled>Agendar</button>
-<p class="cuenta-estado" id="estadoAgendar" role="status" aria-live="polite">Recuperando tu reserva...</p>
+<button class="agendar" id="agendarBtn" onclick="agendar()">Agendar</button>
+<p class="cuenta-estado" id="estadoAgendar" role="status" aria-live="polite"></p>
 </div>
 
 <nav class="nav">
@@ -66,7 +66,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="borrador-reserva.js"></script>
 <script>
   // 15. DATOS: los servicios y packs del catálogo, ahora con los minutos
   const catalogo = [
@@ -79,21 +78,9 @@
   ];
   let horasDisponibles = [];
   let diaElegido = null, horaElegida = null;
-  let elegidos = [];
-  let idsSeleccionados = [];
-  let consultaSeleccion = '';
   let nombreUsuario = 'Ane';
-  let borrador = { servicios: [], fecha: '', hora: '', nombre: '', telefono: '' };
-  let tokenBorrador;
-  let colaGuardado = Promise.resolve();
-  let temporizadorGuardado = null;
-  let snapshotPendiente = null;
-  let versionBorrador = 0;
-  let errorGuardado = null;
-  const estadoAgendar = document.getElementById('estadoAgendar');
-  const telefonoInput = document.getElementById('telefono');
-  const nombreInput = document.getElementById('nombre');
-  const fechaInput = document.getElementById('fecha');
+  const claveBorrador = 'lovelyBorradorReserva';
+  const borrador = JSON.parse(localStorage.getItem(claveBorrador) || '{}');
 
   function saludar() {
     document.getElementById('saludo').textContent =
@@ -101,47 +88,24 @@
   }
 
   // 16. LEER LO ELEGIDO: la dirección trae "?ids=s1,p1"; nos quedamos con esos elementos
+  const parametrosIniciales = new URLSearchParams(location.search);
+  const idsGuardados = Array.isArray(borrador.servicios) ? borrador.servicios.join(',') : '';
+  const ids = (parametrosIniciales.has('ids') ? parametrosIniciales.get('ids') : idsGuardados).split(',');
+  const elegidos = catalogo.filter(i => ids.includes(i.id));
+  const idsSeleccionados = elegidos.map(i => i.id);
+  const consultaSeleccion = idsSeleccionados.length
+    ? '?ids=' + encodeURIComponent(idsSeleccionados.join(','))
+    : '';
+  document.getElementById('volverServicios').href = 'servicios.html' + consultaSeleccion;
+  document.getElementById('inicioLink').href = 'index.html' + consultaSeleccion;
+  document.getElementById('serviciosLink').href = 'servicios.html' + consultaSeleccion;
   function persistirBorrador() {
-    borrador.servicios = idsSeleccionados.slice();
-    borrador.fecha = diaElegido || '';
-    borrador.hora = horaElegida || '';
-    borrador.nombre = nombreInput.value;
-    borrador.telefono = telefonoInput.value;
-    snapshotPendiente = { ...borrador, servicios: borrador.servicios.slice() };
-    const version = ++versionBorrador;
-    estadoAgendar.textContent = 'Guardando los datos en el servidor...';
-    clearTimeout(temporizadorGuardado);
-    temporizadorGuardado = setTimeout(() => {
-      temporizadorGuardado = null;
-      guardarSnapshot(snapshotPendiente, version);
-    }, 350);
-  }
-
-  function guardarSnapshot(snapshot, version) {
-    colaGuardado = colaGuardado.then(async () => {
-      await window.LovelyBorradorReserva.guardar(tokenBorrador, snapshot);
-      if (version === versionBorrador) {
-        errorGuardado = null;
-        estadoAgendar.textContent = '';
-      }
-    }).catch(error => {
-      errorGuardado = error;
-      console.error('No se pudo guardar el borrador en el servidor:', error);
-      if (version === versionBorrador) {
-        estadoAgendar.textContent = 'No se pudieron guardar los datos. Comprueba tu conexión e inténtalo de nuevo.';
-      }
-    });
-    return colaGuardado;
-  }
-
-  async function guardarBorradorPendiente() {
-    if (temporizadorGuardado) {
-      clearTimeout(temporizadorGuardado);
-      temporizadorGuardado = null;
-      guardarSnapshot(snapshotPendiente, versionBorrador);
-    }
-    await colaGuardado;
-    return !errorGuardado;
+    borrador.servicios = idsSeleccionados;
+    borrador.fecha = diaElegido;
+    borrador.hora = horaElegida;
+    borrador.nombre = document.getElementById('nombre').value;
+    borrador.telefono = document.getElementById('telefono').value;
+    localStorage.setItem(claveBorrador, JSON.stringify(borrador));
   }
 
   // 17. TIEMPO: convierte minutos en "2 h 5 min"
@@ -273,22 +237,19 @@
       horaElegida = null;
       pintarHoras();
       estadoAgendar.textContent = 'Selecciona una hora que siga disponible.';
-      persistirBorrador();
       return;
     }
     telefonoInput.setCustomValidity('');
-    await guardarBorradorPendiente();
     botonAgendar.disabled = true;
     estadoAgendar.textContent = 'Guardando la reserva…';
     const minutos = elegidos.reduce((total, servicio) => total + servicio.min, 0);
     try {
-      const { data: codigo, error } = await window.lovelySupabase.rpc('crear_reserva_con_borrador', {
+      const { data: codigo, error } = await window.lovelySupabase.rpc('crear_reserva', {
         p_dia: diaElegido,
         p_hora: horaElegida,
         p_nombre: nombre,
         p_telefono: telefono,
-        p_servicios: idsSeleccionados,
-        p_token_borrador: tokenBorrador
+        p_servicios: idsSeleccionados
       });
       if (error) {
         console.error('Error al crear la reserva:', error);
@@ -306,7 +267,6 @@
         minutos: String(minutos),
         servicios: elegidos.map(servicio => servicio.nombre).join(', ')
       });
-      window.LovelyBorradorReserva.olvidarToken();
       location.href = 'reservada.html?' + parametros.toString();
     } catch (error) {
       console.error('No se pudo contactar con Supabase:', error);
@@ -317,99 +277,46 @@
   }
 
   // 22. ARRANQUE
-  const botonReserva = document.getElementById('agendarBtn');
-  const enlacesReserva = [
-    document.getElementById('volverServicios'),
-    document.getElementById('inicioLink'),
-    document.getElementById('serviciosLink'),
-    document.querySelector('.nav a[href^="inicio.html"]')
-  ];
-  let borradorListo = false;
+  const telefonoInput = document.getElementById('telefono');
+  const nombreInput = document.getElementById('nombre');
+  const fechaInput = document.getElementById('fecha');
+  const fechaGuardada = typeof borrador.fecha === 'string' ? borrador.fecha : '';
+  const horaGuardada = typeof borrador.hora === 'string' ? borrador.hora : '';
+  nombreInput.value = typeof borrador.nombre === 'string' ? borrador.nombre : '';
+  telefonoInput.value = typeof borrador.telefono === 'string' ? borrador.telefono : '';
+  telefonoInput.value = telefonoInput.value.replace(/[^0-9]/g, '');
 
-  enlacesReserva.forEach(enlace => enlace.addEventListener('click', async event => {
-    event.preventDefault();
-    if (!borradorListo) {
-      estadoAgendar.textContent = 'Espera a que se recupere tu reserva antes de salir.';
-      return;
-    }
-    const destino = enlace.href;
-    if (!await guardarBorradorPendiente()) {
-      estadoAgendar.textContent = 'No se pudo guardar el borrador. Comprueba tu conexión antes de salir.';
-      return;
-    }
-    location.href = destino;
-  }));
-
-  async function iniciarDiaHora() {
-    fechaInput.min = iso(new Date());
-    try {
-      const resultado = await window.LovelyBorradorReserva.cargar();
-      tokenBorrador = resultado.token;
-      borrador = resultado.borrador;
-
-      const parametrosIniciales = new URLSearchParams(location.search);
-      const idsGuardados = borrador.servicios.join(',');
-      const ids = (parametrosIniciales.has('ids')
-        ? parametrosIniciales.get('ids')
-        : idsGuardados).split(',');
-      elegidos = catalogo.filter(servicio => ids.includes(servicio.id));
-      idsSeleccionados = elegidos.map(servicio => servicio.id);
-      consultaSeleccion = idsSeleccionados.length
-        ? '?ids=' + encodeURIComponent(idsSeleccionados.join(','))
-        : '';
-      document.getElementById('volverServicios').href = 'servicios.html' + consultaSeleccion;
-      document.getElementById('inicioLink').href = 'index.html' + consultaSeleccion;
-      document.getElementById('serviciosLink').href = 'servicios.html' + consultaSeleccion;
-
-      nombreInput.value = borrador.nombre;
-      telefonoInput.value = borrador.telefono.replace(/[^0-9]/g, '');
-      let restaurarHora = null;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(borrador.fecha) &&
-          borrador.fecha >= fechaInput.min && !esDomingo(borrador.fecha)) {
-        diaElegido = borrador.fecha;
-        restaurarHora = borrador.hora;
-        fechaInput.value = diaElegido;
-        document.getElementById('diaElegido').textContent = 'Día elegido: ' +
-          new Date(diaElegido + 'T00:00').toLocaleDateString('es-ES', {
-            weekday: 'long', day: 'numeric', month: 'long'
-          });
-      }
-
-      telefonoInput.addEventListener('input', function () {
-        this.value = this.value.replace(/[^0-9]/g, '');
-        this.setCustomValidity('');
-        persistirBorrador();
-      });
-      nombreInput.addEventListener('input', persistirBorrador);
-
-      saludar();
-      pintarEleccion();
-      pintarDias();
-      pintarHoras();
-      if (diaElegido) {
-        await cargarHorasDisponibles();
-        if (horasDisponibles.includes(restaurarHora)) {
-          horaElegida = restaurarHora;
-          pintarHoras();
-        }
-      }
-      persistirBorrador();
-      if (!await guardarBorradorPendiente()) {
-        throw new Error('No se pudo guardar el borrador.');
-      }
-      borradorListo = true;
-      telefonoInput.disabled = false;
-      nombreInput.disabled = false;
-      botonReserva.disabled = false;
-    } catch (error) {
-      console.error('No se pudo recuperar el borrador de reserva:', error);
-      estadoAgendar.textContent = errorGuardado
-        ? 'No se pudieron guardar los datos en el servidor. Comprueba tu conexión e inténtalo de nuevo.'
-        : 'No se pudo conectar con el servidor para recuperar la reserva. Recarga la página para intentarlo de nuevo.';
-    }
+  fechaInput.min = iso(new Date()); // No se pueden elegir días pasados
+  let restaurarHora = null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fechaGuardada) &&
+      fechaGuardada >= fechaInput.min && !esDomingo(fechaGuardada)) {
+    diaElegido = fechaGuardada;
+    restaurarHora = horaGuardada;
+    fechaInput.value = diaElegido;
+    document.getElementById('diaElegido').textContent = 'Día elegido: ' +
+      new Date(diaElegido + 'T00:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
   }
 
-  iniciarDiaHora();
+  telefonoInput.addEventListener('input', function () {
+    this.value = this.value.replace(/[^0-9]/g, '');
+    this.setCustomValidity('');
+    persistirBorrador();
+  });
+  nombreInput.addEventListener('input', persistirBorrador);
+
+  saludar();
+  pintarEleccion(); pintarDias(); pintarHoras();
+  persistirBorrador();
+  if (diaElegido) {
+    cargarHorasDisponibles().then(() => {
+      if (horasDisponibles.includes(restaurarHora)) {
+        horaElegida = restaurarHora;
+        pintarHoras();
+      }
+    }).catch(error => {
+      console.error('No se pudieron restaurar las horas:', error);
+    });
+  }
 </script>
 </body>
 </html>
