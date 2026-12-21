@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Tendencias</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="pantalla-estado">
+<main class="estado-contenido">
+  <h1>LOVELY</h1>
+  <p class="mensaje-estado">El servicio está tardando más de lo normal. Tu selección sigue ahí, no se perderá.</p>
+  <p class="estado-progreso" id="estadoProgreso" role="status" aria-live="polite" hidden></p>
+  <div class="acciones-estado">
+    <a class="agendar boton-estado" id="volverInicio" href="servicios.html">Volver a servicios</a>
+    <button class="agendar boton-estado" id="esperar" type="button">Esperar</button>
+  </div>
+</main>
+<script>
+  const ids = new URLSearchParams(location.search).get('ids');
+  if (ids) {
+    document.getElementById('volverInicio').href = 'servicios.html?ids=' + encodeURIComponent(ids);
+  }
+
+  const estadoProgreso = document.getElementById('estadoProgreso');
+  let intento;
+
+  function esperarRespuesta() {
+    clearTimeout(intento);
+    estadoProgreso.hidden = false;
+    estadoProgreso.textContent = 'Seguimos esperando una respuesta...';
+    intento = setTimeout(() => {
+      location.href = 'tendencias-error.html' + location.search;
+    }, 5000);
+  }
+
+  document.getElementById('esperar').addEventListener('click', esperarRespuesta);
+  esperarRespuesta();
+</script>
+</body>
+</html>
