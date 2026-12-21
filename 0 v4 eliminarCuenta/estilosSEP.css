@@ -992,6 +992,11 @@ body.pantalla-estado {
   text-decoration: none;
 }
 
+.estado-progreso {
+  margin: 18px 0 0;
+  color: var(--color-texto-secundario);
+  font-size: .9rem;
+}
 
 .barra button,
 .nav a,
