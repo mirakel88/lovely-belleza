@@ -143,17 +143,17 @@
     }
 
     try {
-      const { data, error } = await window.lovelySupabase.auth.getUser();
+      const { data, error } = await window.lovelySupabase.auth.getSession();
       if (error) {
         console.error('No se pudo comprobar la sesión para el saludo:', error);
         return;
       }
 
-      const usuario = data && data.user;
-      const nombre = usuario && usuario.user_metadata &&
-        typeof usuario.user_metadata.nombre === 'string'
-        ? usuario.user_metadata.nombre.trim()
-        : '';
+      const usuario = data && data.session && data.session.user;
+      const metadata = usuario && usuario.user_metadata;
+      const nombre = metadata && [metadata.nombre, metadata.name, metadata.full_name]
+        .find(valor => typeof valor === 'string' && valor.trim())
+        ?.trim() || '';
       if (nombre) {
         elementoSaludo.textContent = `Hola, ${nombre}. Estos son nuestros servicios`;
       }
