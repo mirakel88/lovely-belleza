@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVELY · Dashboard</title>
+  <link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="cuenta-pagina">
+  <header class="superior">
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="var(--color-texto)"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         role="img" aria-label="Logotipo de LOVELY">
+      <circle cx="24" cy="24" r="20"/>
+      <path d="M24 34 C12 26 15 16 20 16 C22 16 23.5 17.5 24 19 C24.5 17.5 26 16 28 16 C33 16 36 26 24 34 Z"
+            fill="var(--color-texto)"/>
+    </svg>
+    <h1>LOVELY</h1>
+  </header>
+
+  <main class="dashboard-contenido">
+    <h2>Dashboard de reservas</h2>
+    <p class="cuenta-ayuda">
+      Consulta las citas y los datos de contacto. “Enviar correo” abre un mensaje preparado
+      en tu aplicación de correo para que puedas revisarlo y enviarlo.
+    </p>
+    <p class="cuenta-estado" id="estadoDashboard" role="status" aria-live="polite">
+      Comprobando acceso…
+    </p>
+    <section class="dashboard-reservas" id="reservasDashboard" aria-label="Reservas"></section>
+
+    <div class="cuenta-acciones">
+      <a class="boton-reserva-secundario" href="mi-cuenta.html">Salir</a>
+      <button class="agendar" id="cerrarSesion" type="button">Cerrar sesión</button>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const estadoDashboard = document.getElementById('estadoDashboard');
+    const reservasDashboard = document.getElementById('reservasDashboard');
+    const botonCerrarSesion = document.getElementById('cerrarSesion');
+
+    botonCerrarSesion.addEventListener('click', async () => {
+      botonCerrarSesion.disabled = true;
+      try {
+        const { error } = await window.lovelySupabase.auth.signOut();
+        if (error) {
+          console.error('No se pudo cerrar la sesión:', error);
+          estadoDashboard.textContent = 'No se pudo cerrar la sesión. Inténtalo de nuevo.';
+          botonCerrarSesion.disabled = false;
+          return;
+        }
+        location.href = 'inicio.html';
+      } catch (error) {
+        console.error('No se pudo contactar con Supabase al cerrar sesión:', error);
+        estadoDashboard.textContent =
+          'No se pudo cerrar la sesión. Comprueba tu conexión e inténtalo de nuevo.';
+        botonCerrarSesion.disabled = false;
+      }
+    });
+
+    function agregarDato(lista, etiqueta, valor) {
+      const termino = document.createElement('dt');
+      termino.textContent = etiqueta;
+      const detalle = document.createElement('dd');
+      detalle.textContent = valor || 'No disponible';
+      lista.append(termino, detalle);
+    }
+
+    function crearEnlaceCorreo(reserva, dia, hora) {
+      const correo = typeof reserva.cuentaEmail === 'string'
+        ? reserva.cuentaEmail.trim()
+        : '';
+      if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(correo)) return null;
+
+      const destinatario = correo.split('@').map(encodeURIComponent).join('@');
+      const nombre = reserva.citaNombre || 'cliente';
+      const asunto = 'Tu cita en LOVELY · ' + dia;
+      const mensaje = [
+        'Hola ' + nombre + ',',
+        '',
+        'Te escribimos desde LOVELY sobre tu cita:',
+        'Día: ' + dia,
+        'Hora: ' + hora,
+        'Servicios: ' + (reserva.citaServicio || 'No especificados'),
+        '',
+        'Un saludo,',
+        'LOVELY'
+      ].join('\n');
+      const enlace = document.createElement('a');
+      enlace.className = 'boton-reserva-secundario';
+      enlace.textContent = 'Enviar correo';
+      enlace.href = 'mailto:' + destinatario +
+        '?subject=' + encodeURIComponent(asunto) +
+        '&body=' + encodeURIComponent(mensaje);
+      return enlace;
+    }
+
+    function pintarReserva(reserva) {
+      const articulo = document.createElement('article');
+      articulo.className = 'cuenta-reserva dashboard-reserva';
+
+      const titulo = document.createElement('h3');
+      titulo.textContent = 'Cita · ' + (reserva.citaCodigo || 'Sin código');
+      articulo.appendChild(titulo);
+
+      const dia = reserva.citaDia
+        ? new Date(reserva.citaDia + 'T00:00:00').toLocaleDateString('es-ES', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        })
+        : 'No disponible';
+      const hora = typeof reserva.citaHora === 'string'
+        ? reserva.citaHora.slice(0, 5)
+        : 'No disponible';
+      const datos = document.createElement('dl');
+      agregarDato(datos, 'Nombre', reserva.citaNombre);
+      agregarDato(datos, 'Correo', reserva.cuentaEmail);
+      agregarDato(datos, 'Teléfono', reserva.citaTelefono);
+      agregarDato(datos, 'Día', dia);
+      agregarDato(datos, 'Hora', hora);
+      agregarDato(datos, 'Servicios', reserva.citaServicio);
+      agregarDato(datos, 'Duración', Number.isInteger(reserva.citaDuracionMin)
+        ? reserva.citaDuracionMin + ' min'
+        : '');
+      articulo.appendChild(datos);
+
+      const enlaceCorreo = crearEnlaceCorreo(reserva, dia, hora);
+      if (enlaceCorreo) {
+        articulo.appendChild(enlaceCorreo);
+      } else {
+        const aviso = document.createElement('p');
+        aviso.className = 'cuenta-ayuda';
+        aviso.textContent = 'No hay un correo válido registrado para esta reserva.';
+        articulo.appendChild(aviso);
+      }
+
+      reservasDashboard.appendChild(articulo);
+    }
+
+    async function cargarDashboard() {
+      try {
+        const { data: sessionData, error: sessionError } =
+          await window.lovelySupabase.auth.getSession();
+        if (sessionError) {
+          console.error('No se pudo comprobar la sesión:', sessionError);
+          estadoDashboard.textContent = 'No se pudo comprobar tu sesión. Recarga e inténtalo de nuevo.';
+          return;
+        }
+        if (!sessionData.session) {
+          location.replace('inicio.html?return=' + encodeURIComponent('dashboard.html'));
+          return;
+        }
+
+        const { data: userData, error: userError } = await window.lovelySupabase.auth.getUser();
+        if (userError) {
+          console.error('No se pudo validar la sesión:', userError);
+          estadoDashboard.textContent = 'No se pudo validar tu sesión. Recarga e inténtalo de nuevo.';
+          return;
+        }
+        if (!userData.user || userData.user.id !== window.LOVELY_OWNER_USER_ID) {
+          location.replace('mi-cuenta.html');
+          return;
+        }
+
+        const { data, error } = await window.lovelySupabase
+          .from('tablalovely')
+          .select('id,citaCodigo,citaNombre,citaTelefono,citaDia,citaHora,citaServicio,citaDuracionMin,cuentaEmail')
+          .order('citaDia', { ascending: true })
+          .order('citaHora', { ascending: true });
+        if (error) {
+          console.error('No se pudieron cargar las reservas:', error);
+          estadoDashboard.textContent = 'No se pudieron cargar las reservas. Inténtalo de nuevo.';
+          return;
+        }
+
+        reservasDashboard.replaceChildren();
+        if (!data.length) {
+          estadoDashboard.textContent = 'No hay reservas.';
+          return;
+        }
+        estadoDashboard.textContent = 'Reservas: ' + data.length;
+        data.forEach(pintarReserva);
+      } catch (error) {
+        console.error('No se pudo cargar el dashboard:', error);
+        estadoDashboard.textContent =
+          'No se pudo cargar el dashboard. Comprueba tu conexión e inténtalo de nuevo.';
+      }
+    }
+
+    cargarDashboard();
+  </script>
+</body>
+</html>

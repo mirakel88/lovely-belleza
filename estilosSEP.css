@@ -842,6 +842,14 @@ body.cuenta-pagina {
   color: var(--color-accion);
 }
 
+.cuenta-enlaces .enlace-dashboard:link,
+.cuenta-enlaces .enlace-dashboard:visited,
+.cuenta-enlaces .enlace-dashboard:hover,
+.cuenta-enlaces .enlace-dashboard:active,
+.cuenta-enlaces .enlace-dashboard:focus {
+  color: var(--color-texto-secundario);
+}
+
 .cuenta-reservas > .cuenta-ayuda {
   margin-bottom: 20px;
 }
@@ -869,6 +877,35 @@ body.cuenta-pagina {
 .cuenta-reserva dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.dashboard-contenido {
+  box-sizing: border-box;
+  width: min(calc(100% - 32px), 960px);
+  margin: 32px auto;
+}
+
+.dashboard-contenido > h2 {
+  margin: 0 0 8px;
+}
+
+.dashboard-contenido > .cuenta-ayuda {
+  margin: 0 0 20px;
+}
+
+.dashboard-reservas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+}
+
+.dashboard-reservas .cuenta-reserva {
+  margin: 0;
+}
+
+.dashboard-reserva .boton-reserva-secundario {
+  width: fit-content;
+  margin: 16px 0 0;
 }
 
 .cuenta-acciones {

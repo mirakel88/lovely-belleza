@@ -25,6 +25,9 @@
          aria-controls="cambioContrasena" aria-expanded="false">Cambio de contraseña</a>
       <a href="#eliminacion-cuenta" id="enlaceEliminacionCuenta"
          aria-controls="eliminacionCuenta" aria-expanded="false">Eliminación de cuenta</a>
+      <a href="dashboard.html" id="enlaceDashboard" class="enlace-dashboard" hidden>
+        Dashboard de reservas
+      </a>
     </nav>
     <section id="cambioContrasena" hidden>
       <form class="cuenta-form" id="formCambioContrasena">
@@ -420,6 +423,7 @@
       }
 
       const esDueno = userData.user.id === window.LOVELY_OWNER_USER_ID;
+      document.getElementById('enlaceDashboard').hidden = !esDueno;
       const { data, error } = await window.lovelySupabase
         .from('tablalovely')
         .select('id,citaCodigo,citaNombre,citaTelefono,citaDia,citaServicio,cuentaEmail')
