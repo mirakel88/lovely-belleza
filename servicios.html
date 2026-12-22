@@ -91,8 +91,6 @@
     const claseFoto = fotoLocal ? 'foto-local' : '';
     const foto = item.antes ? '' : `<img class="${claseFoto}" src="${rutaFoto}" alt="${item.nombre}">`;
 
-  // Solo los servicios (los que NO tienen "antes") llevan el botón
-    const botonTendencias = item.antes ? '' : '<button class="tendencias" data-tooltip="¡Tendencias personalizadas generadas por IA!" aria-label="Tendencias. ¡Tendencias personalizadas generadas por IA!" onclick="verTendencias(event)">Tendencias</button>';
     const clasePack = item.antes ? 'pack' : '';
         return `
         <div class="tarjeta ${marcado} ${clasePack}" onclick="alternar('${item.id}')">
@@ -101,7 +99,6 @@
           <h3>${item.nombre}${etiqueta}</h3>
           <small>${item.detalle}</small>
           <div class="precio">${precioAntes}${item.precio} €</div>
-          ${botonTendencias}
         </div>
       </div>`;
   }
@@ -134,12 +131,6 @@
     document.getElementById('resumen').textContent =
       elegidos.length + ' elegido(s) · Total: ' + total + ' € · Ahorro: ' + ahorro + ' €';
     document.getElementById('continuar').disabled = elegidos.length === 0;
-  }
-    // TENDENCIAS: abre un aviso al pulsar el botón dorado
-  function verTendencias(event) {
-    event.stopPropagation(); // Evita que la tarjeta se marque como elegida
-    location.href = 'tendencias-espera.html?ids=' + encodeURIComponent(elegidos.join(','));
-
   }
   // SALUDO: si hay nombre, lo añade; si no, solo dice "Hola"
   async function saludar() {
