@@ -33,6 +33,7 @@ body {
 
 body.pagina-inicio {
   padding-bottom: 150px;
+  --ancho-rejilla: 480px;
 }
 
 header {
@@ -77,9 +78,7 @@ body.pagina-inicio header .logo {
 body.pagina-inicio > .saludo,
 body.pagina-inicio > h2 {
   box-sizing: border-box;
-  width: min(100%, 760px);
-  padding-right: 16px;
-  padding-left: 16px;
+  width: min(calc(100% - 48px), var(--ancho-rejilla));
 }
 
 body.pagina-inicio > .saludo {
@@ -97,14 +96,34 @@ body.pagina-inicio > #packs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 16px;
-  width: min(calc(100% - 32px), 760px);
+  width: min(calc(100% - 48px), var(--ancho-rejilla));
   margin-right: auto;
   margin-left: auto;
 }
 
+body.pagina-inicio > #packs {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
 body.pagina-inicio > #servicios .tarjeta,
 body.pagina-inicio > #packs .tarjeta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
   margin: 0;
+  justify-self: start;
+}
+
+@media (min-width: 640px) {
+  body.pagina-inicio {
+    --ancho-rejilla: 680px;
+  }
+}
+
+@media (min-width: 920px) {
+  body.pagina-inicio {
+    --ancho-rejilla: 1200px;
+  }
 }
 
 header h1 {
@@ -121,8 +140,8 @@ header p {
 }
 
 .saludo {
-  margin: 28px 21px 0;
-  color: var(--color-titulo);
+  margin: 28px 21px 16px;
+  color: #a31443;
   font-size: 1.2rem;
 }
 
