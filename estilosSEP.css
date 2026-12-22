@@ -1,12 +1,12 @@
 :root {
-  --color-titulo: #a31443;
+  --color-titulo: #2A2224;
   --color-accion: #BE4C6C;
   --color-fondo-pagina: #eedbdb;
   --color-acento: #eec262;
   --color-texto: #2A2224;
   --color-texto-secundario: #999;
-  --color-fondo-navegacion: #a31443;
-  --color-texto-navegacion: #eedbdb;
+  --color-fondo-navegacion: #7e5f5e;
+  --color-texto-navegacion: #eedfdb;
   --color-texto-deshabilitado: #eedbdb;
   --color-fondo-deshabilitado: #999;
   --color-fondo-tooltip: #2A2224;
@@ -14,9 +14,9 @@
   --color-fondo-codigo: #eedbdb;
   --color-fondo-etiqueta: #a31443;
   --color-borde-suave: #eedbdb;
-  --color-borde-seleccion: #a31443;
+  --color-borde-seleccion: #BE4C6C;
   --color-texto-enlace: #a31443;
-  --color-texto-enfasis: #a31443;
+  --color-texto-enfasis: #7e5f5e;
   --color-estado-reserva: #a31443;
   --color-texto-recordatorio: #BE4C6C;
 }
@@ -446,12 +446,14 @@ body.dia-hora h2 {
 
 .titulo-dia {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   position: relative;
 }
 
 .dia-hora .titulo-dia h2 {
   margin-top: 28px;
+  margin-left: 0;
+  margin-right: 4px;
 }
 
 .titulo-dia button {
@@ -463,12 +465,13 @@ body.dia-hora h2 {
   border: 0;
   cursor: pointer;
   padding: 0;
-    
+  margin-bottom: 3px;
 }
 
 .titulo-dia svg {
   width: 26px;
   height: 26px;
+  stroke: #a31443;
 }
 
 #fecha {
@@ -482,6 +485,7 @@ body.dia-hora h2 {
 .elegido-dia {
   margin: 8px 16px 0;
   font-size: .9rem;
+  color: #a31443;
 }
 
 .rejilla {
@@ -494,7 +498,7 @@ body.dia-hora h2 {
   box-sizing: border-box;
   min-height: 44px;
   background: #fff;
-  color: var(--color-texto-enfasis);
+  color: #a31443;
   font-family: inherit;
   font-size: .9rem;
   font-weight: bold;
@@ -518,6 +522,7 @@ body.dia-hora h2 {
 .horario {
   margin-bottom: 10px;
   font-size: .85rem;
+  color: #a31443;
 }
 
 .dia-hora #horas {
