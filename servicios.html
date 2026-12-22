@@ -48,6 +48,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="avisos.js"></script>
 <script>
   // 10. DATOS: una lista de servicios y otra de packs. Cada uno es un "objeto"
   const servicios = [
@@ -163,7 +164,7 @@
 
   // CONTINUAR: si hay algo elegido, abre la pantalla de día y hora llevando los identificadores
   function continuar() {
-    if (elegidos.length === 0) { alert('Elige al menos un servicio'); return; }
+    if (elegidos.length === 0) { window.mostrarAviso('Elige al menos un servicio'); return; }
     location.href = 'diayhora.html?ids=' + elegidos.join(',');
   }
 

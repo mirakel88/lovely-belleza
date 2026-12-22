@@ -79,6 +79,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="avisos.js"></script>
   <script>
     const destinosPermitidos = ['index.html', 'servicios.html', 'diayhora.html', 'reservada.html'];
     const origenSolicitado = new URLSearchParams(location.search).get('return') || 'index.html';
@@ -373,7 +374,7 @@
     }
 
     async function cancelarReserva(id, boton) {
-      if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
+      if (!await window.confirmarAviso('¿Seguro que quieres cancelar esta cita?')) return;
       boton.disabled = true;
       try {
         const { error } = await window.lovelySupabase
