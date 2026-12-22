@@ -89,8 +89,13 @@
     const rutaFoto = fotoLocal
       ? `img/${item.foto}.jpg`
       : `https://picsum.photos/seed/${item.foto}/140`;
-    const claseFoto = fotoLocal ? 'foto-local' : '';
-    const foto = item.antes ? '' : `<img class="${claseFoto}" src="${rutaFoto}" alt="${item.nombre}">`;
+    const claseFoto = item.foto === 'colores'
+      ? 'foto-cuello'
+      : item.foto === 'cara' ? 'foto-facial' : '';
+    const foto = item.antes ? '' : `
+      <div class="foto-tarjeta ${claseFoto}">
+        <img src="${rutaFoto}" alt="${item.nombre}">
+      </div>`;
 
     const clasePack = item.antes ? 'pack' : '';
         return `
