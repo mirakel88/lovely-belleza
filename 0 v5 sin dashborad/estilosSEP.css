@@ -1,0 +1,122 @@
+:root {
+  --color-titulo: #2A2224;
+  --color-accion: #BE4C6C;
+  --color-fondo-pagina: #eedbdb;
+  --color-acento: #eec262;
+  --color-texto: #2A2224;
+  --color-texto-secundario: #999;
+  --color-fondo-navegacion: #7e5f5e;
+  --color-texto-navegacion: #eedfdb;
+  --color-texto-deshabilitado: #eedbdb;
+  --color-fondo-deshabilitado: #999;
+  --color-fondo-tooltip: #2A2224;
+  --color-fondo-progreso: #eedbdb;
+  --color-fondo-codigo: #eedbdb;
+  --color-fondo-etiqueta: #a31443;
+  --color-borde-suave: #eedbdb;
+  --color-borde-seleccion: #BE4C6C;
+  --color-texto-enlace: #a31443;
+  --color-texto-enfasis: #7e5f5e;
+  --color-estado-reserva: #a31443;
+  --color-texto-recordatorio: #BE4C6C;
+}
+body.pantalla-estado {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: #fff;
+}
+
+.estado-contenido {
+  width: min(100%, 420px);
+  margin: auto;
+  text-align: center;
+}
+
+.estado-contenido h1 {
+  margin: 0 0 24px;
+  color: var(--color-texto);
+  font-size: 2rem;
+  letter-spacing: 4px;
+}
+
+.mensaje-estado {
+  margin: 0;
+  color: var(--color-texto);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.cuenta-estado,
+#estadoReservas,
+.estado-reserva,
+.mensaje-estado {
+  margin-right: 24px;
+  margin-left: 24px;
+  color: var(--color-estado-reserva);
+}
+
+.acciones-estado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.agendar.boton-estado {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: .85rem;
+  /* line-height: 1.2; */
+  text-decoration: none;
+}
+
+.aviso-dialog {
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-texto);
+  box-shadow: 0 12px 36px rgba(42, 34, 36, .24);
+}
+
+.aviso-dialog::backdrop {
+  background: rgba(42, 34, 36, .48);
+}
+
+.aviso-dialog .estado-contenido {
+  width: auto;
+}
+
+.aviso-dialog .acciones-estado {
+  align-items: center;
+  margin-top: 24px;
+}
+
+.aviso-dialog .boton-reserva-secundario,
+.aviso-dialog .agendar.boton-estado {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+}
+
+.barra button,
+.nav a,
+.etiqueta,
+.agendar,
+.boton-reserva-secundario,
+.boton-reserva-volver {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  text-align: center;
+}
+
