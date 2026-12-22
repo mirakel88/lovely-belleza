@@ -172,22 +172,33 @@ h2 {
 }
 
 
-.tarjeta img {
-  width: 120px;
-  height: auto;              /* se estira a la altura de la tarjeta */
-  min-height: 60px;
+.foto-tarjeta {
+  width: 40%;
+  aspect-ratio: 16 / 9;
   flex-shrink: 0;
+  overflow: hidden;
   border-radius: 9px 0 0 9px;
+}
+
+.foto-tarjeta img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
-.tarjeta img.foto-local {
-  aspect-ratio: 1;
+.foto-tarjeta.foto-cuello img {
+  object-position: 56% 75%;
+  transform: scale(1.25);
+}
+
+.foto-tarjeta.foto-facial img {
+  object-position: center 55%;
 }
 
 .tarjeta .info {
   min-width: 0;
-  padding: 12px 12px 12px 0; /* el espacio que antes daba la tarjeta */
+  padding: 8px 12px 8px 0;
 }
 
 .tarjeta .titulo {
