@@ -440,7 +440,7 @@
         estado.textContent = esDueno ? 'No hay citas reservadas.' : 'Todavía no tienes citas reservadas.';
         return;
       }
-      estado.textContent = esDueno ? 'Citas reservadas:' : 'Tus citas:';
+      estado.textContent = esDueno ? '' : 'Tus citas:';
       data.forEach(reserva => pintarReserva(reserva, esDueno));
     }
 
