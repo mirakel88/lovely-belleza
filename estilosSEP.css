@@ -384,6 +384,22 @@ body.dia-hora h2 {
   font-size: 1rem;
 }
 
+#volverServicios:link,
+#volverServicios:visited,
+#volverServicios:hover,
+#volverServicios:active,
+#volverServicios:focus {
+  color: #a31443;
+}
+
+#volver:link,
+#volver:visited,
+#volver:hover,
+#volver:active,
+#volver:focus {
+  color: #a31443;
+}
+
 .superior svg {
   width: 36px;
   height: 36px;
@@ -473,7 +489,7 @@ body.dia-hora h2 {
 .elegido-dia {
   margin: 8px 16px 0;
   font-size: .9rem;
-  color: #a31443;
+  color: var(--color-texto-enfasis);
 }
 
 .rejilla {
@@ -510,11 +526,15 @@ body.dia-hora h2 {
 .horario {
   margin-bottom: 10px;
   font-size: .85rem;
-  color: #a31443;
+  color: var(--color-texto-enfasis);
 }
 
 .dia-hora #horas {
   margin-bottom: 28px;
+}
+
+.dia-hora #horas > .horario {
+  grid-column: 1 / -1;
 }
 
 .dia-hora .contacto {
@@ -523,6 +543,17 @@ body.dia-hora h2 {
   margin: 0 auto;
   background: var(--color-fondo-pagina);
   padding: 8px 0;
+}
+
+.dia-hora .simular-error:link,
+.dia-hora .simular-error:visited,
+.dia-hora .simular-error:hover,
+.dia-hora .simular-error:active,
+.dia-hora .simular-error:focus {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  color: var(--color-texto-secundario);
 }
 
 .dia-hora .contacto input[type=text],

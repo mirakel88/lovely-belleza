@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVELY · Tendencias</title>
+<link rel="stylesheet" href="estilosSEP.css">
+</head>
+<body class="pantalla-estado">
+<main class="estado-contenido">
+  <h1>LOVELY</h1>
+  <p class="mensaje-estado">El servicio está tardando más de lo normal. Tu selección sigue ahí, no se perderá.</p>
+  <div class="acciones-estado">
+    <a class="agendar boton-estado" id="reintentar" href="diayhora.html">Volver a intentar</a>
+  </div>
+</main>
+<script>
+  const ids = new URLSearchParams(location.search).get('ids');
+  if (ids) {
+    document.getElementById('reintentar').href = 'diayhora.html?ids=' + encodeURIComponent(ids);
+  }
+</script>
+</body>
+</html>

@@ -41,6 +41,7 @@
   <input type="date" id="fecha" onchange="if (this.value) elegirDia(this.value)">
 </div>
 <div class="rejilla" id="dias"></div>
+<p class="horario" id="mensajeSeleccionDia">Selecciona un día para ver las horas disponibles.</p>
 <p class="elegido-dia" id="diaElegido"></p>
 
 <!-- 13. HORA -->
@@ -55,6 +56,7 @@
          autocomplete="tel" pattern="[0-9]{9,}" minlength="9"
          title="Introduce al menos 9 números">
 <button class="agendar" id="agendarBtn" onclick="agendar()">Agendar</button>
+<a class="simular-error" href="error.html">Simular error</a>
 <p class="cuenta-estado" id="estadoAgendar" role="status" aria-live="polite"></p>
 </div>
 
@@ -160,6 +162,7 @@
       return;
     }
 
+    document.getElementById('mensajeSeleccionDia').hidden = true;
     document.getElementById('horas').innerHTML = '<p class="horario">Consultando disponibilidad…</p>';
     try {
       const { data, error } = await window.lovelySupabase.rpc('horas_disponibles', {
@@ -215,9 +218,11 @@
   // 20. HORAS: muestra solo las horas disponibles según Supabase
   function pintarHoras() {
     if (!diaElegido) {
-      document.getElementById('horas').innerHTML = '<p class="horario">Selecciona un día para ver las horas disponibles.</p>';
+      document.getElementById('mensajeSeleccionDia').hidden = false;
+      document.getElementById('horas').innerHTML = '';
       return;
     }
+    document.getElementById('mensajeSeleccionDia').hidden = true;
     if (!horasDisponibles.length) {
       document.getElementById('horas').innerHTML = '<p class="horario">No hay horas disponibles para la duración seleccionada.</p>';
       return;
