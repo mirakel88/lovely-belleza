@@ -341,6 +341,23 @@
       lista.append(termino, detalle);
     }
 
+    function obtenerFechaHoraMadrid(fecha = new Date()) {
+      const partes = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Madrid',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(fecha);
+      const valores = Object.fromEntries(
+        partes.filter(parte => parte.type !== 'literal').map(parte => [parte.type, parte.value])
+      );
+      return `${valores.year}-${valores.month}-${valores.day}T${valores.hour}:${valores.minute}:${valores.second}`;
+    }
+
     function pintarReserva(reserva, esDueno) {
       const articulo = document.createElement('article');
       articulo.className = 'cuenta-reserva';
@@ -358,11 +375,18 @@
       agregarDato(datos, 'Servicios', reserva.citaServicio);
       articulo.appendChild(datos);
 
-      if (esDueno) {
+      const ahoraMadrid = obtenerFechaHoraMadrid();
+      const citaFechaHora = `${reserva.citaDia}T${reserva.citaHora}`;
+      if (esDueno || citaFechaHora > ahoraMadrid) {
         const cancelar = document.createElement('button');
         cancelar.type = 'button';
         cancelar.className = 'agendar';
         cancelar.textContent = 'Cancelar cita';
+        const partesFecha = ahoraMadrid.slice(0, 10).split('-').map(Number);
+        const fechaMinimaCancelacion = new Date(Date.UTC(
+          partesFecha[0], partesFecha[1] - 1, partesFecha[2] + 2
+        )).toISOString().slice(0, 10);
+        cancelar.disabled = !esDueno && reserva.citaDia < fechaMinimaCancelacion;
         cancelar.addEventListener('click', () => {
           cancelarReserva(reserva.id, cancelar).catch(error => {
             console.error('No se pudo cancelar la cita:', error);
@@ -372,6 +396,13 @@
           });
         });
         articulo.appendChild(cancelar);
+
+        if (!esDueno) {
+          const ayudaCancelacion = document.createElement('p');
+          ayudaCancelacion.className = 'cuenta-ayuda cuenta-cancelacion-ayuda';
+          ayudaCancelacion.textContent = 'Puedes cancelarla hasta 2 días antes';
+          articulo.appendChild(ayudaCancelacion);
+        }
       }
       document.getElementById('reservas').appendChild(articulo);
     }
@@ -426,7 +457,7 @@
       document.getElementById('enlaceDashboard').hidden = !esDueno;
       const { data, error } = await window.lovelySupabase
         .from('tablalovely')
-        .select('id,citaCodigo,citaNombre,citaTelefono,citaDia,citaServicio,cuentaEmail')
+        .select('id,citaCodigo,citaNombre,citaTelefono,citaDia,citaHora,citaServicio,cuentaEmail')
         .order('citaDia', { ascending: true })
         .order('citaHora', { ascending: true });
       if (error) {

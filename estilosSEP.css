@@ -851,7 +851,7 @@ body.cuenta-pagina {
 .cuenta-enlaces .enlace-dashboard:hover,
 .cuenta-enlaces .enlace-dashboard:active,
 .cuenta-enlaces .enlace-dashboard:focus {
-  color: var(--color-texto-secundario);
+  color: var(--color-accion);
 }
 
 .cuenta-reservas > .cuenta-ayuda {
@@ -860,6 +860,11 @@ body.cuenta-pagina {
 
 .cuenta-reserva {
   margin-top: 16px;
+}
+
+.cuenta-cancelacion-ayuda {
+  margin: 8px 0 0;
+  color: var(--color-texto-enfasis);
 }
 
 .cuenta-reserva h3 {
